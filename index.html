@@ -956,16 +956,46 @@
                 else { if (curWin > 0) break; curLoss++; }
             }
 
-            let peakRating = rating, peakDate = null;
-            teamMatches.forEach(m => {
-                let after = null;
-                if (m.ratings_after) {
-                    if (m.team1 === team && typeof m.ratings_after.team1 === 'number') after = m.ratings_after.team1;
-                    if (m.team2 === team && typeof m.ratings_after.team2 === 'number') after = m.ratings_after.team2;
+            // Восстановление пика и позиции
+            const matchDates = new Set(teamMatches.map(m => m.date));
+            let allRatingsMap = {};
+            Object.keys(allRatings).forEach(t => allRatingsMap[t] = 1500);
+            let peakRating = 0;
+            let peakDate = null;
+            let peakPos = 999;
+            
+            const sortedMatches = [...allHistory].sort((a,b) => new Date(a.date) - new Date(b.date));
+            sortedMatches.forEach(m => {
+                if (m.deltas) {
+                    if (allRatingsMap[m.team1] !== undefined) allRatingsMap[m.team1] += m.deltas.team1;
+                    if (allRatingsMap[m.team2] !== undefined) allRatingsMap[m.team2] += m.deltas.team2;
                 }
-                if (after !== null && after > peakRating) {
-                    peakRating = after;
-                    peakDate = m.date;
+                if (m.team1 === team || m.team2 === team) {
+                    const currentR = allRatingsMap[team];
+                    if (currentR > peakRating) {
+                        peakRating = currentR;
+                        peakDate = m.date;
+                        // Считаем позицию
+                        let pos = 1;
+                        Object.entries(allRatingsMap).forEach(([t, r]) => {
+                            if (t !== team && r > currentR) pos++;
+                        });
+                        peakPos = pos;
+                    }
+                }
+            });
+
+            // Считаем время на пике (количество матчей, где VRS был равен пиковому или выше)
+            let matchesAtPeak = 0;
+            let tempRating = 0;
+            let isPastPeak = false;
+            allHistory.sort((a,b) => new Date(a.date) - new Date(b.date)).forEach(m => {
+                if (m.deltas) {
+                    if (m.team1 === team) tempRating += m.deltas.team1;
+                    if (m.team2 === team) tempRating += m.deltas.team2;
+                }
+                if (m.team1 === team || m.team2 === team) {
+                    if (tempRating >= peakRating) matchesAtPeak++;
                 }
             });
 
@@ -978,34 +1008,6 @@
             } else {
                 achHtml = '<p class="empty-note">Нет титулов TI или D\'or TI</p>';
             }
-
-            // Считаем пиковую позицию: перебираем всех, у кого рейтинг был на тот момент выше
-            let peakPosition = 1;
-            if (peakDate) {
-                Object.entries(allRatings).forEach(([t, _]) => {
-                    if (t === team) return;
-                    let r = allRatings[t];
-                    const tAfter = allHistory.filter(m => (m.team1 === t || m.team2 === t) && new Date(m.date) > new Date(peakDate));
-                    tAfter.forEach(m => {
-                        if (m.deltas) {
-                            const d = m.team1 === t ? m.deltas.team1 : m.deltas.team2;
-                            r -= d;
-                        }
-                    });
-                    if (r > peakRating) peakPosition++;
-                });
-            }
-
-            // Время на пике в матчах
-            let matchesAtPeak = 0;
-            teamMatches.forEach(m => {
-                let after = null;
-                if (m.ratings_after) {
-                    if (m.team1 === team && typeof m.ratings_after.team1 === 'number') after = m.ratings_after.team1;
-                    if (m.team2 === team && typeof m.ratings_after.team2 === 'number') after = m.ratings_after.team2;
-                }
-                if (after !== null && after === peakRating) matchesAtPeak++;
-            });
 
             const imgSrc = `logos/${encodeURIComponent(team)}.png`;
             const firstLetter = team.charAt(0).toUpperCase();
@@ -1061,7 +1063,7 @@
                             </div>
                             <div class="item">
                                 <div class="k">Peak</div>
-                                <div class="v">#${peakPosition} <span class="badge-vrs">VRS</span> ${Math.round(peakRating)}</div>
+                                <div class="v">#${peakPos} <span class="badge-vrs">VRS</span> ${Math.round(peakRating)}</div>
                             </div>
                             <div class="item">
                                 <div class="k">Time at peak</div>
