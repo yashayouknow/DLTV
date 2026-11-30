@@ -393,7 +393,7 @@
         }
         function formatStage(stage) { return stage ? stage.replace(/ \(x[\d.]+\)/, '') : ''; }
 
-        // ====== Data loading (с защитой от отсутствующих файлов) ======
+        // ====== Data loading ======
         async function loadData() {
             try {
                 const r = await fetch('vrs_ratings.json');
@@ -1220,7 +1220,7 @@
                     const isWin = (m.winner===1 && m.team1===team) || (m.winner===2 && m.team2===team);
                     const res = m.winner===0 ? 'Tie' : isWin ? 'Win' : 'Loss';
                     tooltip.innerHTML = `<b>${escapeHtml(p.date.slice(0,10))}</b><br>
-                        vs ${escapeHtml(opp)} — ${res} (${escapeHtml(m.score||'?-?'})})<br>
+                        vs ${escapeHtml(opp)} — ${res} (${escapeHtml(m.score||'?-?')})<br>
                         VRS: <b style="color:#3b9cf0;">${Math.round(p.rating)}</b>`;
                     tooltip.style.display = 'block';
                 });
