@@ -979,6 +979,34 @@
                 achHtml = '<p class="empty-note">Нет титулов TI или D\'or TI</p>';
             }
 
+            // Считаем пиковую позицию: перебираем всех, у кого рейтинг был на тот момент выше
+            let peakPosition = 1;
+            if (peakDate) {
+                Object.entries(allRatings).forEach(([t, _]) => {
+                    if (t === team) return;
+                    let r = allRatings[t];
+                    const tAfter = allHistory.filter(m => (m.team1 === t || m.team2 === t) && new Date(m.date) > new Date(peakDate));
+                    tAfter.forEach(m => {
+                        if (m.deltas) {
+                            const d = m.team1 === t ? m.deltas.team1 : m.deltas.team2;
+                            r -= d;
+                        }
+                    });
+                    if (r > peakRating) peakPosition++;
+                });
+            }
+
+            // Время на пике в матчах
+            let matchesAtPeak = 0;
+            teamMatches.forEach(m => {
+                let after = null;
+                if (m.ratings_after) {
+                    if (m.team1 === team && typeof m.ratings_after.team1 === 'number') after = m.ratings_after.team1;
+                    if (m.team2 === team && typeof m.ratings_after.team2 === 'number') after = m.ratings_after.team2;
+                }
+                if (after !== null && after === peakRating) matchesAtPeak++;
+            });
+
             const imgSrc = `logos/${encodeURIComponent(team)}.png`;
             const firstLetter = team.charAt(0).toUpperCase();
 
@@ -1033,11 +1061,11 @@
                             </div>
                             <div class="item">
                                 <div class="k">Peak</div>
-                                <div class="v">#${position} <span class="badge-vrs">VRS</span></div>
+                                <div class="v">#${peakPosition} <span class="badge-vrs">VRS</span> ${Math.round(peakRating)}</div>
                             </div>
                             <div class="item">
                                 <div class="k">Time at peak</div>
-                                <div class="v">${peakRating} <span class="badge-vrs">VRS</span></div>
+                                <div class="v">${matchesAtPeak} матч${matchesAtPeak === 1 ? '' : (matchesAtPeak > 1 && matchesAtPeak < 5 ? 'а' : 'ей')}</div>
                             </div>
                         </div>
                         <div class="tp-chart-wrap">
@@ -1149,16 +1177,30 @@
             const plotH = H - padT - padB;
 
             const filtered = [];
-            teamMatches.forEach((m, idx) => {
+            let virtualRating = currentRating;
+
+            for (let i = teamMatches.length - 1; i >= 0; i--) {
+                const m = teamMatches[i];
                 let after = null;
                 if (m.ratings_after) {
                     if (m.team1 === team && typeof m.ratings_after.team1 === 'number') after = m.ratings_after.team1;
                     if (m.team2 === team && typeof m.ratings_after.team2 === 'number') after = m.ratings_after.team2;
                 }
-                if (after === null) return;
-                if (idx % 4 !== 0 && idx !== teamMatches.length - 1) return;
-                filtered.push({ date: m.date, rating: after, match: m });
-            });
+                if (after === null) {
+                    after = virtualRating;
+                    if (m.deltas) {
+                        const d = m.team1 === team ? m.deltas.team1 : m.deltas.team2;
+                        virtualRating -= d;
+                    }
+                } else {
+                    virtualRating = after - (m.deltas ? (m.team1 === team ? m.deltas.team1 : m.deltas.team2) : 0);
+                }
+
+                if ((teamMatches.length - 1 - i) % 4 === 0 || i === 0) {
+                    filtered.push({ date: m.date, rating: after, match: m });
+                }
+            }
+            filtered.reverse();
 
             if (!filtered.length) {
                 svg.innerHTML = `<text x="${W/2}" y="${H/2}" fill="#666" text-anchor="middle" font-size="14">Нет данных для графика</text>`;
