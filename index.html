@@ -197,13 +197,6 @@
             display: flex; align-items: center; justify-content: space-between;
             flex-wrap: wrap; gap: 10px;
         }
-        .tp-chip {
-            background: #1a1a1a; color: #ccc;
-            border: 1px solid #333; border-radius: 4px;
-            padding: 6px 12px; font-size: 12px; cursor: pointer;
-        }
-        .tp-chip.active { background: #2a2a2a; color: #FFD700; border-color: #FFD700; }
-        .tp-chip:hover { background: #2a2a2a; }
 
         .tp-summary {
             display: flex; align-items: center; gap: 26px;
@@ -351,7 +344,6 @@
 
     <script>
         let allRatings = {}, allHistory = [], championsData = { TI: {}, "D'or TI": {} };
-        let allRosters = {};
         let currentTeamTab = 'info';
 
         // ====== View switching ======
@@ -401,23 +393,30 @@
         }
         function formatStage(stage) { return stage ? stage.replace(/ \(x[\d.]+\)/, '') : ''; }
 
-        // ====== Data loading ======
+        // ====== Data loading (с защитой от отсутствующих файлов) ======
         async function loadData() {
             try {
-                const [r, h, p, c, roster] = await Promise.all([
-                    fetch('vrs_ratings.json'),
-                    fetch('match_history.json'),
-                    fetch('vrs_previous.json').catch(() => null),
-                    fetch('champions.json').catch(() => null),
-                    fetch('team_rosters.json').catch(() => null)
-                ]);
+                const r = await fetch('vrs_ratings.json');
                 allRatings = await r.json();
+                
+                const h = await fetch('match_history.json');
                 allHistory = await h.json();
-                let prev = p ? await p.json() : null;
-                if (c) championsData = await c.json();
-                if (roster) allRosters = await roster.json();
 
-                renderRanking(allRatings, prev);
+                try {
+                    const p = await fetch('vrs_previous.json');
+                    if (p.ok) {
+                        let prev = await p.json();
+                        renderRanking(allRatings, prev);
+                    } else {
+                        renderRanking(allRatings, null);
+                    }
+                } catch { renderRanking(allRatings, null); }
+
+                try {
+                    const c = await fetch('champions.json');
+                    if (c.ok) championsData = await c.json();
+                } catch {}
+
                 renderHistory(allHistory);
                 populateTeams();
                 renderRecords();
@@ -1221,7 +1220,7 @@
                     const isWin = (m.winner===1 && m.team1===team) || (m.winner===2 && m.team2===team);
                     const res = m.winner===0 ? 'Tie' : isWin ? 'Win' : 'Loss';
                     tooltip.innerHTML = `<b>${escapeHtml(p.date.slice(0,10))}</b><br>
-                        vs ${escapeHtml(opp)} — ${res} (${escapeHtml(m.score||'?-?')})<br>
+                        vs ${escapeHtml(opp)} — ${res} (${escapeHtml(m.score||'?-?'})})<br>
                         VRS: <b style="color:#3b9cf0;">${Math.round(p.rating)}</b>`;
                     tooltip.style.display = 'block';
                 });
