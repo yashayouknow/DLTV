@@ -243,6 +243,7 @@
         .tp-match {
             display: flex; align-items: center; gap: 12px;
             padding: 8px 0; border-bottom: 1px solid #222; font-size: 13px;
+            cursor: pointer;
         }
         .tp-match:last-child { border-bottom: none; }
         .tp-match .res {
@@ -255,6 +256,12 @@
         .tp-match .opp { color: #e0e0e0; font-weight: 500; }
         .tp-match .score { color: #888; }
         .tp-match .stage { color: #666; font-size: 11px; margin-left: auto; text-align: right; }
+        .tp-match-details {
+            background: #0d0d0d; border-left: 2px solid #555;
+            padding: 6px 10px; font-size: 11px; color: #aaa;
+            display: none; gap: 12px; align-items: center; flex-wrap: wrap;
+            margin-bottom: 6px;
+        }
 
         .tp-stats-grid {
             display: grid;
@@ -962,10 +969,14 @@
                 }
             });
 
-            let weeksAtPeak = '—';
-            if (peakDate) {
-                const msPerWeek = 7 * 24 * 60 * 60 * 1000;
-                weeksAtPeak = Math.max(1, Math.round((Date.now() - new Date(peakDate).getTime()) / msPerWeek));
+            const tiCount = championsData["TI"] && championsData["TI"][team] ? championsData["TI"][team] : 0;
+            const dorCount = championsData["D'or TI"] && championsData["D'or TI"][team] ? championsData["D'or TI"][team] : 0;
+            let achHtml = '';
+            if (tiCount > 0 || dorCount > 0) {
+                if (tiCount > 0) achHtml += `<div class="champ-entry">${teamWithLogo(team)} — <span class="champ-titles">${tiCount} титул TI</span></div>`;
+                if (dorCount > 0) achHtml += `<div class="champ-entry">${teamWithLogo(team)} — <span class="champ-titles">${dorCount} титул D'or TI</span></div>`;
+            } else {
+                achHtml = '<p class="empty-note">Нет титулов TI или D\'or TI</p>';
             }
 
             const imgSrc = `logos/${encodeURIComponent(team)}.png`;
@@ -1026,7 +1037,7 @@
                             </div>
                             <div class="item">
                                 <div class="k">Time at peak</div>
-                                <div class="v">${weeksAtPeak} ${weeksAtPeak === '—' ? '' : 'week' + (weeksAtPeak > 1 ? 's' : '')} <span class="badge-vrs">VRS</span></div>
+                                <div class="v">${peakRating} <span class="badge-vrs">VRS</span></div>
                             </div>
                         </div>
                         <div class="tp-chart-wrap">
@@ -1047,7 +1058,7 @@
                     <div class="tp-pane" data-pane="achievements">
                         <div class="tp-panel">
                             <h3>Достижения</h3>
-                            <p class="empty-note">Нет данных о достижениях</p>
+                            ${achHtml}
                         </div>
                     </div>
 
@@ -1094,13 +1105,33 @@
                     const isWin = (m.winner===1 && m.team1===team) || (m.winner===2 && m.team2===team);
                     const res = m.winner===0 ? 'T' : isWin ? 'W' : 'L';
                     const cls = res === 'W' ? 'w' : res === 'L' ? 'l' : 't';
+                    
                     const div = document.createElement('div');
                     div.className = 'tp-match';
                     div.innerHTML = `<span class="res ${cls}">${res}</span>
                         <span class="opp">vs ${escapeHtml(opp)}</span>
                         <span class="score">${escapeHtml(m.score||'?-?')}</span>
                         <span class="stage">${escapeHtml(formatStage(m.stage||''))}</span>`;
+
+                    const det = document.createElement('div');
+                    det.className = 'tp-match-details';
+                    let detHtml = '';
+                    if(m.games) m.games.forEach(g => {
+                        const t1w=g.winner===1, k1=g.k1, k2=g.k2;
+                        detHtml += `<span class="map-score"><span class="${t1w?'winner':'loser'}">${k1}</span> : <span class="${t1w?'loser':'winner'}">${k2}</span></span> `;
+                    });
+                    if(m.deltas){
+                        const d1=m.deltas.team1, d2=m.deltas.team2;
+                        detHtml += `<span class="delta"><span class="${d1>0?'delta-plus':'delta-minus'}">${m.team1}: ${d1>0?'+':''}${d1}</span> <span class="${d2>0?'delta-plus':'delta-minus'}">${m.team2}: ${d2>0?'+':''}${d2}</span></span>`;
+                    }
+                    det.innerHTML = detHtml;
+
+                    div.addEventListener('click', () => {
+                        det.style.display = det.style.display === 'flex' ? 'none' : 'flex';
+                    });
+
                     matchesCont.appendChild(div);
+                    matchesCont.appendChild(det);
                 });
             }
 
