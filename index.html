@@ -956,14 +956,17 @@
                 else { if (curWin > 0) break; curLoss++; }
             }
 
-            // Восстановление пика и позиции
-            const matchDates = new Set(teamMatches.map(m => m.date));
-            let allRatingsMap = {};
+            // --- СИМУЛЯЦИЯ ВСЕХ МАТЧЕЙ ДЛЯ ПИКА ---
+            const allRatingsMap = {};
             Object.keys(allRatings).forEach(t => allRatingsMap[t] = 1500);
+            
+            let peakPos = 999;
             let peakRating = 0;
             let peakDate = null;
-            let peakPos = 999;
             
+            // Считаем сколько матчей на лучшей позиции
+            let matchesAtPeak = 0;
+
             const sortedMatches = [...allHistory].sort((a,b) => new Date(a.date) - new Date(b.date));
             sortedMatches.forEach(m => {
                 if (m.deltas) {
@@ -972,30 +975,20 @@
                 }
                 if (m.team1 === team || m.team2 === team) {
                     const currentR = allRatingsMap[team];
-                    if (currentR > peakRating) {
+                    let pos = 1;
+                    Object.entries(allRatingsMap).forEach(([t, r]) => {
+                        if (t !== team && r > currentR) pos++;
+                    });
+                    
+                    // Пик = лучшая (наименьшая) позиция
+                    if (pos < peakPos) {
+                        peakPos = pos;
                         peakRating = currentR;
                         peakDate = m.date;
-                        // Считаем позицию
-                        let pos = 1;
-                        Object.entries(allRatingsMap).forEach(([t, r]) => {
-                            if (t !== team && r > currentR) pos++;
-                        });
-                        peakPos = pos;
+                        matchesAtPeak = 1;
+                    } else if (pos === peakPos) {
+                        matchesAtPeak++;
                     }
-                }
-            });
-
-            // Считаем время на пике (количество матчей, где VRS был равен пиковому или выше)
-            let matchesAtPeak = 0;
-            let tempRating = 0;
-            let isPastPeak = false;
-            allHistory.sort((a,b) => new Date(a.date) - new Date(b.date)).forEach(m => {
-                if (m.deltas) {
-                    if (m.team1 === team) tempRating += m.deltas.team1;
-                    if (m.team2 === team) tempRating += m.deltas.team2;
-                }
-                if (m.team1 === team || m.team2 === team) {
-                    if (tempRating >= peakRating) matchesAtPeak++;
                 }
             });
 
@@ -1059,7 +1052,7 @@
                         <div class="tp-summary">
                             <div class="item">
                                 <div class="k">Current ranking</div>
-                                <div class="v">#${position} <span class="badge-vrs">VRS</span></div>
+                                <div class="v">#${position} <span class="badge-vrs">VRS</span> ${Math.round(rating)}</div>
                             </div>
                             <div class="item">
                                 <div class="k">Peak</div>
