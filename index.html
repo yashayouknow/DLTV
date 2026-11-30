@@ -963,8 +963,6 @@
             let peakPos = 999;
             let peakRating = 0;
             let peakDate = null;
-            
-            // Считаем сколько матчей на лучшей позиции
             let matchesAtPeak = 0;
 
             const sortedMatches = [...allHistory].sort((a,b) => new Date(a.date) - new Date(b.date));
@@ -980,7 +978,6 @@
                         if (t !== team && r > currentR) pos++;
                     });
                     
-                    // Пик = лучшая (наименьшая) позиция
                     if (pos < peakPos) {
                         peakPos = pos;
                         peakRating = currentR;
@@ -1140,9 +1137,20 @@
                     det.className = 'tp-match-details';
                     let detHtml = '';
                     if(m.games) m.games.forEach(g => {
-                        const t1w=g.winner===1, k1=g.k1, k2=g.k2;
-                        detHtml += `<span class="map-score"><span class="${t1w?'winner':'loser'}">${k1}</span> : <span class="${t1w?'loser':'winner'}">${k2}</span></span> `;
+                        // ВАЖНО: переворачиваем счёт, если мейн-команда была team2
+                        const isTeam1 = (m.team1 === team);
+                        const mainKills = isTeam1 ? g.k1 : g.k2;
+                        const oppKills = isTeam1 ? g.k2 : g.k1;
+                        
+                        // Проверяем, выиграла ли мейн-команда эту карту
+                        const mainWon = (g.winner === 1 && isTeam1) || (g.winner === 2 && !isTeam1);
+                        
+                        const cls1 = mainWon ? 'winner' : 'loser';
+                        const cls2 = mainWon ? 'loser' : 'winner';
+                        
+                        detHtml += `<span class="map-score"><span class="${cls1}">${mainKills}</span> : <span class="${cls2}">${oppKills}</span></span> `;
                     });
+                    if(m.format) detHtml += `<span>${m.format}</span>`;
                     if(m.deltas){
                         const d1=m.deltas.team1, d2=m.deltas.team2;
                         detHtml += `<span class="delta"><span class="${d1>0?'delta-plus':'delta-minus'}">${m.team1}: ${d1>0?'+':''}${d1}</span> <span class="${d2>0?'delta-plus':'delta-minus'}">${m.team2}: ${d2>0?'+':''}${d2}</span></span>`;
