@@ -231,7 +231,6 @@
         
         .tp-chart-svg { 
             height: 200px; /* Высота самого SVG */
-            min-width: 100%; /* Если мало данных, растянется */
             display: block; 
         }
         
@@ -282,18 +281,34 @@
             margin-bottom: 8px;
         }
 
-        /* VRS result в деталях матча */
+        /* VRS result в деталях матча (HLTV style) */
         .vrs-result-block {
-            display: flex; align-items: center; gap: 16px;
+            display: flex; align-items: stretch; gap: 20px;
             background: #111; border: 1px solid #222;
-            padding: 8px 12px; border-radius: 4px;
+            padding: 12px; border-radius: 6px;
+            margin-top: 8px;
         }
-        .vrs-result-block .team-side { display: flex; flex-direction: column; gap: 2px; }
-        .vrs-result-block .team-side .name { font-weight: bold; color: #fff; }
-        .vrs-result-block .team-side .before { color: #888; font-size: 11px; }
-        .vrs-result-block .team-side .after { color: #4caf50; font-weight: bold; }
-        .vrs-result-block .team-side .after.minus { color: #f44336; }
-        .vrs-result-block .divider { color: #444; font-weight: bold; font-size: 16px; }
+        .vrs-team-col {
+            flex: 1; display: flex; flex-direction: column; gap: 4px;
+        }
+        .vrs-team-col .name { font-weight: bold; color: #fff; font-size: 14px; margin-bottom: 2px; }
+        .vrs-team-col .row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+        .vrs-team-col .row .label { color: #888; text-transform: uppercase; font-size: 10px; letter-spacing: 0.5px; }
+        .vrs-team-col .row .val { color: #ccc; font-weight: 500; }
+        
+        .vrs-team-col .result-row { border-top: 1px solid #222; padding-top: 4px; margin-top: 2px; }
+        .vrs-team-col .result-row .val { font-weight: bold; }
+        .vrs-team-col .result-row .val.plus { color: #4caf50; }
+        .vrs-team-col .result-row .val.minus { color: #f44336; }
+        .vrs-team-col .pos-change { font-size: 11px; font-weight: bold; margin-left: 6px; }
+        .vrs-team-col .pos-change.up { color: #4caf50; }
+        .vrs-team-col .pos-change.down { color: #f44336; }
+        
+        .vrs-divider {
+            display: flex; align-items: center; justify-content: center;
+            color: #444; font-weight: bold; font-size: 12px;
+            padding: 0 10px;
+        }
 
         .tp-stats-grid {
             display: grid;
@@ -318,10 +333,17 @@
             padding: 12px; margin-bottom: 10px;
             font-size: 13px; line-height: 1.5;
         }
-        .news-date { color: #888; font-size: 11px; margin-bottom: 4px; display: block; }
         .news-text { color: #e0e0e0; }
         .news-highlight { color: #FFD700; font-weight: bold; }
         .news-negative { color: #f44336; font-weight: bold; }
+        
+        .archive-btn {
+            display: block; margin: 10px 0; padding: 8px 14px;
+            background: #1a1a1a; border: 1px solid #333; border-radius: 6px;
+            color: #ccc; cursor: pointer; font-size: 13px; text-align: center;
+        }
+        .archive-btn:hover { background: #2a2a2a; color: #fff; }
+        .archive-section { display: none; margin-top: 15px; border-top: 1px dashed #333; padding-top: 15px; }
     </style>
 </head>
 <body>
@@ -1001,20 +1023,6 @@
             }
 
             // --- СИМУЛЯЦИЯ ДЛЯ ПИКА (последние 30 матчей) ---
-            const recent30Matches = teamMatches.slice(-30);
-            
-            // Восстанавливаем рейтинг на момент начала этих 30 матчей
-            let ratingBefore30 = rating;
-            for (let i = teamMatches.length - 1; i >= teamMatches.length - 30; i--) {
-                if (i < 0) break;
-                const m = teamMatches[i];
-                if (m.deltas) {
-                    const d = m.team1 === team ? m.deltas.team1 : m.deltas.team2;
-                    ratingBefore30 -= d;
-                }
-            }
-
-            // Симулируем всю таблицу с самого начала, чтобы знать контекст
             const allRatingsMap = {};
             Object.keys(allRatings).forEach(t => allRatingsMap[t] = 1500);
             
@@ -1033,7 +1041,6 @@
                 }
                 if (m.team1 === team || m.team2 === team) {
                     matchCounter++;
-                    // Интересуют только последние 30 матчей
                     if (matchCounter >= totalTeamMatches - 29) {
                         const currentR = allRatingsMap[team];
                         let pos = 1;
@@ -1063,148 +1070,187 @@
             }
 
             // === ГЕНЕРАЦИЯ НОВОСТЕЙ ===
-            let newsList = [];
+            let freshNews = [];
+            let archiveNews = [];
             const totalMatches = teamMatches.length;
+
+            // Симуляция для точных позиций "до/после"
+            const posHistoryMap = {}; // date -> { team -> pos }
+            const ratingMapSim = {};
+            Object.keys(allRatings).forEach(t => ratingMapSim[t] = 1500);
+            const fullSortedMatches = [...allHistory].sort((a,b) => new Date(a.date) - new Date(b.date));
+            
+            fullSortedMatches.forEach(m => {
+                if (m.deltas) {
+                    if (ratingMapSim[m.team1] !== undefined) ratingMapSim[m.team1] += m.deltas.team1;
+                    if (ratingMapSim[m.team2] !== undefined) ratingMapSim[m.team2] += m.deltas.team2;
+                }
+                const sortedR = Object.entries(ratingMapSim).sort((a,b) => b[1]-a[1]);
+                const pMap = {};
+                sortedR.forEach(([t], i) => pMap[t] = i + 1);
+                posHistoryMap[m.date] = { ...pMap, ratings: { ...ratingMapSim } };
+            });
 
             // 1. Апсеты/Апсет-поражения
             teamMatches.forEach((m, idx) => {
                 const matchesLeft = totalMatches - idx;
-                if (matchesLeft > 20) return; // Новость живет 20 матчей
-
                 const opp = m.team1 === team ? m.team2 : m.team1;
                 let rMainBefore = m.ratings_before ? (m.team1 === team ? m.ratings_before.team1 : m.ratings_before.team2) : null;
                 let rOppBefore = m.ratings_before ? (m.team1 === team ? m.ratings_before.team2 : m.ratings_before.team1) : null;
                 
                 if (rMainBefore === null) {
-                    rMainBefore = allRatings[team]; // Фолбэк
+                    rMainBefore = allRatings[team];
                     rOppBefore = allRatings[opp] || 1500;
                 }
 
                 const isWin = (m.winner===1 && m.team1===team) || (m.winner===2 && m.team2===team);
                 const diff = rOppBefore - rMainBefore;
 
+                let newsItem = null;
+
                 if (isWin && diff >= 200) {
                     const texts = [
                         `Ошеломительная победа! <b>${escapeHtml(team)}</b> обыграла фаворита <b>${escapeHtml(opp)}</b> (${escapeHtml(m.score)}), который был выше в рейтинге на <b>${Math.round(diff)}</b> очков!`,
                         `Апсет! <b>${escapeHtml(team)}</b> сенсационно побеждает <b>${escapeHtml(opp)}</b> (${escapeHtml(m.score)}), преодолев отставание в <b>${Math.round(diff)}</b> VRS.`,
-                        `<b>${escapeHtml(team)}</b> совершает камбэк против <b>${escapeHtml(opp)}</b> (${escapeHtml(m.score)})! Разница в рейтинге была <b>${Math.round(diff)}</b> в пользу соперника.`
+                        `<b>${escapeHtml(team)}</b> совершает камбэк против <b>${escapeHtml(opp)}</b> (${escapeHtml(m.score)})! Разница в рейтинге была <b>${Math.round(diff)}</b> в пользу соперника.`,
+                        `Гигантоубийство! <b>${escapeHtml(team)}</b> неожиданно разбирается с <b>${escapeHtml(opp)}</b> (${escapeHtml(m.score)}), несмотря на отставание в <b>${Math.round(diff)}</b> очков.`,
+                        `Сенсация на сервере! <b>${escapeHtml(team)}</b> вырывает победу у <b>${escapeHtml(opp)}</b> (${escapeHtml(m.score)}). На бумаге андердоги были слабее на <b>${Math.round(diff)}</b> VRS.`
                     ];
-                    newsList.push({ date: m.date, type: 'match', text: randChoice(texts) });
+                    newsItem = { date: m.date, text: randChoice(texts) };
                 } else if (!isWin && m.winner !== 0 && -diff >= 200) {
                     const texts = [
                         `Неожиданное поражение. <b>${escapeHtml(team)}</b> уступает <b>${escapeHtml(opp)}</b> (${escapeHtml(m.score)}), хотя имела преимущество в <b>${Math.round(-diff)}</b> очков VRS.`,
                         `Провал фаворита. <b>${escapeHtml(team)}</b> проигрывает <b>${escapeHtml(opp)}</b> (${escapeHtml(m.score)}), который был ниже в рейтинге на <b>${Math.round(-diff)}</b> позиций.`,
-                        `Сенсация! <b>${escapeHtml(opp)}</b> обыгрывает <b>${escapeHtml(team)}</b> (${escapeHtml(m.score)}), несмотря на отставание в <b>${Math.round(-diff)}</b> VRS.`
+                        `Сенсация! <b>${escapeHtml(opp)}</b> обыгрывает <b>${escapeHtml(team)}</b> (${escapeHtml(m.score)}), несмотря на отставание в <b>${Math.round(-diff)}</b> VRS.`,
+                        `Болезненное поражение для <b>${escapeHtml(team)}</b>. Они не смогли справиться с <b>${escapeHtml(opp)}</b> (${escapeHtml(m.score)}), которые были на <b>${Math.round(-diff)}</b> очков ниже в таблице.`,
+                        `Апсет не в их пользу. <b>${escapeHtml(team)}</b> падает от рук <b>${escapeHtml(opp)}</b> (${escapeHtml(m.score)}). Потеря очков против команды с разницей в <b>${Math.round(-diff)}</b> VRS.`
                     ];
-                    newsList.push({ date: m.date, type: 'match', text: randChoice(texts) });
+                    newsItem = { date: m.date, text: randChoice(texts) };
+                }
+
+                if (newsItem) {
+                    if (matchesLeft <= 20) freshNews.push(newsItem);
+                    else archiveNews.push(newsItem);
                 }
             });
 
-            // 2. Прерывание серий
+            // 2. Серии
             let currentWinStreak = 0;
             let currentLossStreak = 0;
             for (let i = 0; i < teamMatches.length; i++) {
                 const m = teamMatches[i];
                 const matchesLeft = totalMatches - i;
-                if (matchesLeft > 20) continue; // Живут 20 матчей
-
                 const isWin = (m.winner===1 && m.team1===team) || (m.winner===2 && m.team2===team);
                 const isTie = m.winner === 0;
+                const opp = m.team1 === team ? m.team2 : m.team1;
+                let newsItem = null;
 
                 if (isTie) {
                     if (currentWinStreak >= 3) {
-                        newsList.push({ date: m.date, type: 'match', text: randChoice([
-                            `Серия из <b>${currentWinStreak}</b> побед <b>${escapeHtml(team)}</b> прервалась ничьей с <b>${escapeHtml(m.team1===team?m.team2:m.team1)}</b>.`,
-                            `Ничья с <b>${escapeHtml(m.team1===team?m.team2:m.team1)}</b> остановила винстрик <b>${escapeHtml(team)}</b> из <b>${currentWinStreak}</b> матчей.`
-                        ])});
-                    }
-                    if (currentLossStreak >= 5) {
-                        newsList.push({ date: m.date, type: 'match', text: randChoice([
-                            `Ничья с <b>${escapeHtml(m.team1===team?m.team2:m.team1)}</b> прервала серию из <b>${currentLossStreak}</b> поражений <b>${escapeHtml(team)}</b>.`,
-                            `<b>${escapeHtml(team)}</b> наконец-то набирает очки в матче с <b>${escapeHtml(m.team1===team?m.team2:m.team1)}</b>, прерывая лузстрик из <b>${currentLossStreak}</b> игр.`
-                        ])});
+                        newsItem = { date: m.date, text: randChoice([
+                            `Серия из <b>${currentWinStreak}</b> побед <b>${escapeHtml(team)}</b> прервалась ничьей с <b>${escapeHtml(opp)}</b>.`,
+                            `Ничья с <b>${escapeHtml(opp)}</b> остановила винстрик <b>${escapeHtml(team)}</b> из <b>${currentWinStreak}</b> матчей.`,
+                            `<b>${escapeHtml(opp)}</b> останавливает победный ход <b>${escapeHtml(team)}</b> (${currentWinStreak} игр подряд), сыграв вничью.`
+                        ])};
+                    } else if (currentLossStreak >= 5) {
+                        newsItem = { date: m.date, text: randChoice([
+                            `Ничья с <b>${escapeHtml(opp)}</b> прервала серию из <b>${currentLossStreak}</b> поражений <b>${escapeHtml(team)}</b>.`,
+                            `<b>${escapeHtml(team)}</b> наконец-то набирает очки в матче с <b>${escapeHtml(opp)}</b>, прерывая лузстрик из <b>${currentLossStreak}</b> игр.`,
+                            `Черная полоса <b>${escapeHtml(team)}</b> остановлена ничьей с <b>${escapeHtml(opp)}</b> после <b>${currentLossStreak}</b> поражений.`
+                        ])};
                     }
                     currentWinStreak = 0;
                     currentLossStreak = 0;
-                    continue;
-                }
-
-                if (isWin) {
+                } else if (isWin) {
                     if (currentLossStreak >= 5) {
-                        const opp = m.team1 === team ? m.team2 : m.team1;
-                        newsList.push({ date: m.date, type: 'match', text: randChoice([
+                        newsItem = { date: m.date, text: randChoice([
                             `Долгожданная победа! <b>${escapeHtml(team)}</b> обыгрывает <b>${escapeHtml(opp)}</b> (${escapeHtml(m.score)}), прерывая серию из <b>${currentLossStreak}</b> поражений.`,
-                            `Конец черной полосы. <b>${escapeHtml(team)}</b> побеждает <b>${escapeHtml(opp)}</b> (${escapeHtml(m.score)}) после <b>${currentLossStreak}</b> лузов подряд.`
-                        ])});
+                            `Конец черной полосы. <b>${escapeHtml(team)}</b> побеждает <b>${escapeHtml(opp)}</b> (${escapeHtml(m.score)}) после <b>${currentLossStreak}</b> лузов подряд.`,
+                            `<b>${escapeHtml(team)}</b> ломает проклятие! Победа над <b>${escapeHtml(opp)}</b> (${escapeHtml(m.score)}) завершает серию из <b>${currentLossStreak}</b> поражений.`
+                        ])};
                     }
                     currentWinStreak++;
                     currentLossStreak = 0;
                 } else {
                     if (currentWinStreak >= 3) {
-                        const opp = m.team1 === team ? m.team2 : m.team1;
-                        newsList.push({ date: m.date, type: 'match', text: randChoice([
+                        newsItem = { date: m.date, text: randChoice([
                             `Винстрик <b>${escapeHtml(team)}</b> из <b>${currentWinStreak}</b> матчей прерван поражением от <b>${escapeHtml(opp)}</b> (${escapeHtml(m.score)}).`,
-                            `<b>${escapeHtml(opp)}</b> останавливает разогнавшуюся <b>${escapeHtml(team)}</b> (${escapeHtml(m.score)}), прерывая серию из <b>${currentWinStreak}</b> побед.`
-                        ])});
+                            `<b>${escapeHtml(opp)}</b> останавливает разогнавшуюся <b>${escapeHtml(team)}</b> (${escapeHtml(m.score)}), прерывая серию из <b>${currentWinStreak}</b> побед.`,
+                            `Поражение от <b>${escapeHtml(opp)}</b> (${escapeHtml(m.score)}) ставит крест на винстрике <b>${escapeHtml(team)}</b> из <b>${currentWinStreak}</b> игр.`
+                        ])};
                     }
                     currentLossStreak++;
                     currentWinStreak = 0;
                 }
+
+                if (newsItem) {
+                    if (matchesLeft <= 20) freshNews.push(newsItem);
+                    else archiveNews.push(newsItem);
+                }
             }
 
-            // 3. Новости о титулах (TI и D'or TI)
-            // Ищем финалы в истории матчей
+            // 3. Титулы
             teamMatches.forEach((m, idx) => {
                 const matchesLeft = totalMatches - idx;
                 const isTI = m.stage && m.stage.includes('TI') && !m.stage.includes('D\'or');
                 const isDor = m.stage && m.stage.includes('D\'or TI');
                 
                 if (!isTI && !isDor) return;
-
-                // Живут 30 (TI) или 60 (D'or) матчей
-                if (isTI && matchesLeft > 30) return;
-                if (isDor && matchesLeft > 60) return;
-
-                // Проверяем, финал ли это
+                
                 const isGrandFinal = m.stage.toLowerCase().includes('гранд-финал') || m.stage.toLowerCase().includes('grand final');
                 if (!isGrandFinal) return;
 
                 const opp = m.team1 === team ? m.team2 : m.team1;
                 const isWin = (m.winner===1 && m.team1===team) || (m.winner===2 && m.team2===team);
                 const score = m.score || '?-?';
-                
+                const tourneyName = isTI ? 'TI' : "D'or TI";
+                let newsItem = null;
+
                 if (isWin) {
-                    const tourneyName = isTI ? 'TI' : "D'or TI";
                     const texts = [
                         `🏆 <b>${escapeHtml(team)}</b> становится чемпионом <b>${tourneyName}</b>! В гранд-финале была повержена <b>${escapeHtml(opp)}</b> со счетом <b>${score}</b>.`,
                         `👑 Триумф! <b>${escapeHtml(team)}</b> выигрывает <b>${tourneyName}</b>, обыграв в финале <b>${escapeHtml(opp)}</b> (${score}).`,
-                        `🥇 <b>${escapeHtml(team)}</b> поднимает кубок <b>${tourneyName}</b>! <b>${escapeHtml(opp)}</b> не смогла ничего противопоставить в решающем матче (${score}).`
+                        `🥇 <b>${escapeHtml(team)}</b> поднимает кубок <b>${tourneyName}</b>! <b>${escapeHtml(opp)}</b> не смогла ничего противопоставить в решающем матче (${score}).`,
+                        `Золото для <b>${escapeHtml(team)}</b>! Они забирают <b>${tourneyName}</b>, оставляя <b>${escapeHtml(opp)}</b> позади в финале (${score}).`,
+                        `Исторический момент! <b>${escapeHtml(team)}</b> вписывает свое имя в историю как победитель <b>${tourneyName}</b>, одолев <b>${escapeHtml(opp)}</b> (${score}).`
                     ];
-                    newsList.push({ date: m.date, type: 'title', text: randChoice(texts) });
+                    newsItem = { date: m.date, text: randChoice(texts) };
                 } else if (m.winner !== 0) {
-                    // Второе место (если проиграли финал)
-                    const tourneyName = isTI ? 'TI' : "D'or TI";
                     const texts = [
                         `🥈 <b>${escapeHtml(team)}</b> занимает второе место на <b>${tourneyName}</b>. В упорной борьбе в гранд-финале они уступили <b>${escapeHtml(opp)}</b> (${score}).`,
                         `Серебро для <b>${escapeHtml(team)}</b> на <b>${tourneyName}</b>. <b>${escapeHtml(opp)}</b> оказалась сильнее в финальном противостоянии (${score}).`,
-                        `<b>${escapeHtml(team)}</b> останавливается в шаге от титула <b>${tourneyName}</b>, проиграв финал против <b>${escapeHtml(opp)}</b> (${score}).`
+                        `<b>${escapeHtml(team)}</b> останавливается в шаге от титула <b>${tourneyName}</b>, проиграв финал против <b>${escapeHtml(opp)}</b> (${score}).`,
+                        `Финал сложился не в пользу <b>${escapeHtml(team)}</b>. Они забирают второе место на <b>${tourneyName}</b>, уступив <b>${escapeHtml(opp)}</b> (${score}).`,
+                        `Борьба до последнего! <b>${escapeHtml(team)}</b> проигрывает гранд-финал <b>${tourneyName}</b> команде <b>${escapeHtml(opp)}</b> (${score}) и занимает 2-е место.`
                     ];
-                    newsList.push({ date: m.date, type: 'title', text: randChoice(texts) });
+                    newsItem = { date: m.date, text: randChoice(texts) };
+                }
+
+                if (newsItem) {
+                    const limit = isTI ? 30 : 60;
+                    if (matchesLeft <= limit) freshNews.push(newsItem);
+                    else archiveNews.push(newsItem);
                 }
             });
 
-            // Сортируем новости по дате (от новых к старым)
-            newsList.sort((a,b) => new Date(b.date) - new Date(a.date));
+            freshNews.sort((a,b) => new Date(b.date) - new Date(a.date));
+            archiveNews.sort((a,b) => new Date(b.date) - new Date(a.date));
 
             let newsHtml = '';
-            if (newsList.length === 0) {
+            if (freshNews.length === 0) {
                 newsHtml = '<p class="empty-note">Пока нет свежих новостей о команде.</p>';
             } else {
-                newsList.forEach(n => {
-                    newsHtml += `<div class="news-item">
-                        <span class="news-date">${new Date(n.date).toLocaleDateString('ru-RU')}</span>
-                        <span class="news-text">${n.text}</span>
-                    </div>`;
+                freshNews.forEach(n => {
+                    newsHtml += `<div class="news-item"><span class="news-text">${n.text}</span></div>`;
+                });
+            }
+
+            let archiveHtml = '';
+            if (archiveNews.length === 0) {
+                archiveHtml = '<p class="empty-note">Архивных новостей нет.</p>';
+            } else {
+                archiveNews.forEach(n => {
+                    archiveHtml += `<div class="news-item" style="opacity:0.7;"><span class="news-text">${n.text}</span></div>`;
                 });
             }
 
@@ -1310,8 +1356,13 @@
 
                     <div class="tp-pane" data-pane="news">
                         <div class="tp-panel">
-                            <h3>Новости</h3>
+                            <h3>Свежие новости</h3>
                             ${newsHtml}
+                            <button class="archive-btn" onclick="document.getElementById('archiveBox').style.display='block'; this.style.display='none';">Показать архивные новости</button>
+                            <div class="archive-section" id="archiveBox">
+                                <h3>Архив новостей</h3>
+                                ${archiveHtml}
+                            </div>
                         </div>
                     </div>
 
@@ -1357,7 +1408,7 @@
                     
                     let detHtml = '';
                     
-                    // Счета по картам (мейн-команда слева)
+                    // Счета по картам
                     if(m.games) {
                         detHtml += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">';
                         m.games.forEach(g => {
@@ -1372,38 +1423,62 @@
                         detHtml += '</div>';
                     }
 
-                    // VRS result
-                    if (m.deltas) {
-                        // Вычисляем до и после для мейн-команды и соперника
-                        const mainBefore = m.ratings_before ? (m.team1 === team ? m.ratings_before.team1 : m.ratings_before.team2) : null;
-                        const mainAfter = m.ratings_after ? (m.team1 === team ? m.ratings_after.team1 : m.ratings_after.team2) : null;
-                        const oppBefore = m.ratings_before ? (m.team1 === team ? m.ratings_before.team2 : m.ratings_before.team1) : null;
-                        const oppAfter = m.ratings_after ? (m.team1 === team ? m.ratings_after.team2 : m.ratings_after.team1) : null;
+                    // VRS result (HLTV Style)
+                    if (m.deltas && posHistoryMap[m.date]) {
+                        const hist = posHistoryMap[m.date];
+                        // Позиции и рейтинги после матча
+                        const mainPosAfter = hist[team];
+                        const mainRatingAfter = hist.ratings[team];
+                        const oppPosAfter = hist[opp];
+                        const oppRatingAfter = hist.ratings[opp];
 
-                        if (mainBefore !== null && mainAfter !== null) {
-                            const dMain = mainAfter - mainBefore;
-                            const dOpp = oppAfter - oppBefore;
+                        // Восстанавливаем позиции и рейтинги до матча
+                        const mainRatingBefore = mainRatingAfter - (m.team1 === team ? m.deltas.team1 : m.deltas.team2);
+                        const oppRatingBefore = oppRatingAfter - (m.team1 === opp ? m.deltas.team1 : m.deltas.team2);
+                        
+                        // Позиция до (приблизительно, считаем на 1 шаг назад по дельтам для всех)
+                        // Для точности нам нужен снимок ДО, но сделаем реверс-инжиниринг
+                        const preRatings = { ...hist.ratings };
+                        preRatings[team] = mainRatingBefore;
+                        preRatings[opp] = oppRatingBefore;
+                        
+                        let mainPosBefore = 1;
+                        let oppPosBefore = 1;
+                        Object.entries(preRatings).forEach(([t, r]) => {
+                            if (t !== team && r > mainRatingBefore) mainPosBefore++;
+                            if (t !== opp && r > oppRatingBefore) oppPosBefore++;
+                        });
 
-                            // Восстанавливаем позиции (упрощенно, для визуализации)
-                            // Нам нужно знать, как изменилась позиция. В идеале нужно прогнать историю, но для простоты берем текущую и корректируем.
-                            // (Для точности мы бы использовали симуляцию, но здесь покажем хотя бы очки)
-                            
-                            detHtml += `
-                            <div class="vrs-result-block">
-                                <div class="team-side">
-                                    <span class="name">${escapeHtml(team)}</span>
-                                    <span class="before">BEFORE: ${Math.round(mainBefore)} VRS</span>
-                                    <span class="after ${dMain > 0 ? '' : 'minus'}">RESULT: ${Math.round(mainAfter)} VRS (${dMain > 0 ? '+' : ''}${dMain})</span>
-                                </div>
-                                <div class="divider">VS</div>
-                                <div class="team-side">
-                                    <span class="name">${escapeHtml(opp)}</span>
-                                    <span class="before">BEFORE: ${Math.round(oppBefore)} VRS</span>
-                                    <span class="after ${dOpp > 0 ? '' : 'minus'}">RESULT: ${Math.round(oppAfter)} VRS (${dOpp > 0 ? '+' : ''}${dOpp})</span>
-                                </div>
+                        const dMain = mainRatingAfter - mainRatingBefore;
+                        const dOpp = oppRatingAfter - oppRatingBefore;
+                        const posDiffMain = mainPosBefore - mainPosAfter; // положительное = поднялись
+                        const posDiffOpp = oppPosBefore - oppPosAfter;
+
+                        detHtml += `
+                        <div class="vrs-result-block">
+                            <div class="vrs-team-col">
+                                <span class="name">${escapeHtml(team)}</span>
+                                <div class="row"><span class="label">BEFORE</span><span class="val">${Math.round(mainRatingBefore)} VRS</span></div>
+                                <div class="row" style="font-size:10px;color:#666;margin-top:-2px;justify-content:flex-end;">#${mainPosBefore}</div>
+                                <div class="row result-row"><span class="label">RESULT</span><span class="val ${dMain>=0?'plus':'minus'}">${Math.round(mainRatingAfter)} VRS (${dMain>0?'+':''}${Math.round(dMain)}) 
+                                    <span class="pos-change ${posDiffMain>0?'up':(posDiffMain<0?'down':'')}">${posDiffMain>0?'▲'+posDiffMain:(posDiffMain<0?'▼'+Math.abs(posDiffMain):'')}</span>
+                                </span></div>
+                                <div class="row" style="font-size:10px;color:#666;margin-top:-2px;justify-content:flex-end;">#${mainPosAfter}</div>
                             </div>
-                            `;
-                        }
+                            
+                            <div class="vrs-divider">X</div>
+
+                            <div class="vrs-team-col">
+                                <span class="name">${escapeHtml(opp)}</span>
+                                <div class="row"><span class="label">BEFORE</span><span class="val">${Math.round(oppRatingBefore)} VRS</span></div>
+                                <div class="row" style="font-size:10px;color:#666;margin-top:-2px;justify-content:flex-end;">#${oppPosBefore}</div>
+                                <div class="row result-row"><span class="label">RESULT</span><span class="val ${dOpp>=0?'plus':'minus'}">${Math.round(oppRatingAfter)} VRS (${dOpp>0?'+':''}${Math.round(dOpp)}) 
+                                    <span class="pos-change ${posDiffOpp>0?'up':(posDiffOpp<0?'down':'')}">${posDiffOpp>0?'▲'+posDiffOpp:(posDiffOpp<0?'▼'+Math.abs(posDiffOpp):'')}</span>
+                                </span></div>
+                                <div class="row" style="font-size:10px;color:#666;margin-top:-2px;justify-content:flex-end;">#${oppPosAfter}</div>
+                            </div>
+                        </div>
+                        `;
                     }
 
                     det.innerHTML = detHtml;
@@ -1419,13 +1494,12 @@
             renderRatingChart('ratingChart', team, teamMatches, rating);
         }
 
-        // ====== SVG chart: только VRS, каждый 4-й матч ======
+        // ====== SVG chart: только VRS, каждый 2-й матч, фикс высоты ======
         function renderRatingChart(svgId, team, teamMatches, currentRating) {
             const svg = document.getElementById(svgId);
             if (!svg) return;
             const tooltip = document.getElementById('chartTooltip');
             
-            // Устанавливаем фиксированную высоту, ширину считаем от кол-ва точек
             const H = 200;
             
             const filtered = [];
@@ -1448,7 +1522,7 @@
                     virtualRating = after - (m.deltas ? (m.team1 === team ? m.deltas.team1 : m.deltas.team2) : 0);
                 }
 
-                // Берем каждый 2-й матч для плотности (можно каждый 4-й, но тогда мало точек для скролла)
+                // Берем каждый 2-й матч для плотности
                 if ((teamMatches.length - 1 - i) % 2 === 0 || i === 0) {
                     filtered.push({ date: m.date, rating: after, match: m });
                 }
@@ -1472,9 +1546,8 @@
             const yMin = minR - padR2;
             const yMax = maxR + padR2;
 
-            // Ширина графика зависит от кол-ва точек, чтобы включился скролл
             const minWidth = 800;
-            const pointSpacing = 40; // расстояние между точками по X
+            const pointSpacing = 40;
             const calcWidth = Math.max(minWidth, filtered.length * pointSpacing + 100);
             
             svg.setAttribute('width', calcWidth);
@@ -1535,6 +1608,12 @@
                 <path d="${path}" fill="none" stroke="#3b9cf0" stroke-width="2"/>
                 ${dots}
             `;
+
+            // Автоскролл вправо (к свежим)
+            const scrollContainer = document.getElementById('chartScrollContainer');
+            if (scrollContainer) {
+                scrollContainer.scrollLeft = scrollContainer.scrollWidth;
+            }
 
             svg.querySelectorAll('.chart-dot').forEach(circle => {
                 circle.addEventListener('mouseenter', () => {
