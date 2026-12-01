@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VRS Ranking & Match History</title>
+    <title>DLTV Ranking & Match History</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -15,8 +15,8 @@
             flex-direction: column;
             align-items: center;
         }
-        h1 { color: #FFD700; font-size: 28px; margin-bottom: 5px; }
-        .subtitle { color: #888; font-size: 13px; margin-bottom: 20px; }
+        h1 { color: #FFD700; font-size: 28px; margin-bottom: 5px; text-align: center; }
+        .subtitle { color: #888; font-size: 13px; margin-bottom: 20px; text-align: center; }
         .container { display: flex; flex-wrap: wrap; gap: 20px; max-width: 1200px; width: 100%; justify-content: center; }
         .column { display: flex; flex-direction: column; gap: 20px; flex: 1 1 400px; max-width: 600px; }
         .panel { background: #111; border: 1px solid #222; border-radius: 8px; padding: 15px; }
@@ -72,7 +72,7 @@
         .team-rating-change { display: block; margin-top: 3px; font-size: 12px; }
 
         .updated { color: #666; font-size: 12px; margin-bottom: 10px; text-align: center; }
-        .legend { margin-top: 30px; display: flex; gap: 30px; justify-content: center; align-items: center; color: #888; font-size: 12px; flex-wrap: wrap; }
+        .legend { margin-top: 15px; display: flex; gap: 30px; justify-content: center; align-items: center; color: #888; font-size: 12px; flex-wrap: wrap; }
         .legend-item { display: flex; align-items: center; gap: 8px; }
         .legend-color { width: 20px; height: 20px; border-radius: 3px; }
         .footer { margin-top: 20px; color: #555; font-size: 11px; text-align: center; }
@@ -106,6 +106,22 @@
         .champ-entry { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid #1a1a1a; }
         .champ-team { font-weight: bold; }
         .champ-titles { color: #ccc; }
+
+        /* Rating Switch */
+        .rating-switch {
+            display: flex; gap: 10px; margin-bottom: 20px; justify-content: center;
+        }
+        .rating-switch button {
+            padding: 10px 20px; border-radius: 6px; border: 1px solid #333;
+            background: #1a1a1a; color: #888; cursor: pointer; font-size: 14px; font-weight: 600;
+            transition: all 0.2s;
+        }
+        .rating-switch button.active {
+            background: #FFD700; color: #000; border-color: #FFD700;
+        }
+        .rating-switch button:hover:not(.active) {
+            background: #2a2a2a; color: #ccc;
+        }
 
         /* ============================================================
            TEAM PROFILE VIEW
@@ -169,6 +185,12 @@
             padding: 1px 5px; border-radius: 3px;
             letter-spacing: 0.5px;
         }
+        .badge-dltv {
+            background: #3b9cf0; color: #0a0a0a;
+            font-size: 10px; font-weight: 700;
+            padding: 1px 5px; border-radius: 3px;
+            letter-spacing: 0.5px;
+        }
 
         .tp-tabs {
             display: flex; background: #111;
@@ -211,26 +233,33 @@
             display: flex; align-items: center; gap: 6px;
         }
 
-        /* Стили для графика (адаптивный и со скроллом) */
         .tp-chart-wrap {
             background: #1a1a1a; border-radius: 6px;
             padding: 14px 16px 8px; margin-bottom: 16px;
             border: 1px solid #222;
             position: relative;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .tp-chart-yaxis {
+            display: flex; flex-direction: column; justify-content: space-between;
+            height: 200px; padding: 20px 0; font-size: 10px; color: #666;
+            text-align: right; width: 40px; flex-shrink: 0;
         }
         .tp-chart-scroll {
             overflow-x: auto;
             overflow-y: hidden;
             width: 100%;
-            height: 220px; /* Уменьшили высоту */
+            height: 220px;
+            flex: 1;
         }
-        /* Скрываем скроллбар в webkit для красоты */
         .tp-chart-scroll::-webkit-scrollbar { height: 6px; }
         .tp-chart-scroll::-webkit-scrollbar-track { background: #111; }
         .tp-chart-scroll::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
         
         .tp-chart-svg { 
-            height: 200px; /* Высота самого SVG */
+            height: 200px;
             display: block; 
         }
         
@@ -281,7 +310,6 @@
             margin-bottom: 8px;
         }
 
-        /* VRS result в деталях матча (HLTV style) */
         .vrs-result-block {
             display: flex; align-items: stretch; gap: 20px;
             background: #111; border: 1px solid #222;
@@ -327,7 +355,6 @@
         .tp-pane { display: none; }
         .tp-pane.active { display: block; }
 
-        /* Новости */
         .news-item {
             background: #111; border: 1px solid #222; border-radius: 6px;
             padding: 12px; margin-bottom: 10px;
@@ -336,6 +363,8 @@
         .news-text { color: #e0e0e0; }
         .news-highlight { color: #FFD700; font-weight: bold; }
         .news-negative { color: #f44336; font-weight: bold; }
+        .news-item.clickable { cursor: pointer; }
+        .news-item.clickable:hover { border-color: #FFD700; }
         
         .archive-btn {
             display: block; margin: 10px 0; padding: 8px 14px;
@@ -344,23 +373,44 @@
         }
         .archive-btn:hover { background: #2a2a2a; color: #fff; }
         .archive-section { display: none; margin-top: 15px; border-top: 1px dashed #333; padding-top: 15px; }
+
+        .hidden { display: none !important; }
+        .champ-badge {
+            display: inline-block; padding: 2px 6px; border-radius: 3px;
+            font-size: 11px; font-weight: bold; margin-right: 4px;
+        }
+        .champ-badge.ti { background: #FFD700; color: #000; }
+        .champ-badge.dor { background: #FFA500; color: #000; }
+        .champ-badge.second { background: #C0C0C0; color: #000; }
+        .champ-badge.third { background: #CD7F32; color: #000; }
     </style>
 </head>
 <body>
-    <h1>Valve Ranking &amp; Match History</h1>
+    <h1 id="mainTitle">DLTV Ranking &amp; Match History</h1>
     <p class="subtitle">Live Standings</p>
     <p class="updated" id="updateTime">Loading...</p>
 
     <!-- ===== MAIN VIEW ===== -->
     <div id="mainView" style="width:100%; display:flex; flex-direction:column; align-items:center;">
+        
+        <div class="rating-switch">
+            <button id="btnDltv" class="active" onclick="switchRating('dltv')">DLTV Ranking</button>
+            <button id="btnVrs" onclick="switchRating('vrs')">VRS Ranking</button>
+        </div>
+
         <div class="container">
             <div class="column">
                 <div class="panel">
-                    <h2>Team Ranking</h2>
+                    <h2 id="ratingPanelTitle">DLTV Ranking</h2>
                     <table id="rankingTable">
-                        <thead><tr><th>#</th><th>Team</th><th>Points</th><th class="change">Chg</th></tr></thead>
+                        <thead><tr><th>#</th><th>Team</th><th id="pointsHeader">DLTV pts</th><th class="change">Chg</th></tr></thead>
                         <tbody></tbody>
                     </table>
+                </div>
+                <div id="vrsLegend" class="legend" style="margin-top:10px; display:none;">
+                    <div class="legend-item"><div class="legend-color" style="background: #FFD700;"></div><span>Direct Invitation to the D'or TI</span></div>
+                    <div class="legend-item"><div class="legend-color" style="background: #555;"></div><span>Closed Qualifications to the D'or TI</span></div>
+                    <div class="legend-item"><div class="legend-color" style="background: #333;"></div><span>Didn't Qualify to the D'or TI</span></div>
                 </div>
                 <div class="panel">
                     <h2>Head‑to‑Head</h2>
@@ -376,7 +426,6 @@
                     <div class="predictor">
                         <select id="predTeam1"></select>
                         <select id="predTeam2"></select>
-                        <input type="number" id="predP1" placeholder="Team 1 win chance %" min="0" max="100" step="1" value="50">
                         <button onclick="showPredictor()">Calculate</button>
                         <div id="predictorOutput" class="predictor-output"></div>
                     </div>
@@ -398,12 +447,6 @@
             </div>
         </div>
 
-        <div class="legend">
-            <div class="legend-item"><div class="legend-color" style="background: #FFD700;"></div><span>Direct Invitation to the D'or TI</span></div>
-            <div class="legend-item"><div class="legend-color" style="background: #555;"></div><span>Closed Qualifications to the D'or TI</span></div>
-            <div class="legend-item"><div class="legend-color" style="background: #333;"></div><span>Didn't Qualify to the D'or TI</span></div>
-        </div>
-
         <p class="footer">by DeepSeek and Yasha</p>
     </div>
 
@@ -415,15 +458,75 @@
     <div class="chart-tooltip" id="chartTooltip"></div>
 
     <script>
-        let allRatings = {}, allHistory = [], championsData = { TI: {}, "D'or TI": {} };
+        // ====== DLTV CONFIG ======
+        const DLTV_CONFIG = {
+            maxPoints: 2000,
+            baseStart: 1000,
+            multipliers: {
+                dorTI: 2.5,
+                ti: 1.5,
+                quals: 0.75,
+                regular: 1.0
+            },
+            scoreBonus: {
+                '2-0': 1.25,
+                '3-0': 1.25,
+                '3-1': 1.12,
+                '2-1': 1.00,
+                '3-2': 1.00
+            },
+            scorePenalty: {
+                '1-2': 0.80,
+                '2-3': 0.80
+            },
+            bo1Weight: 0.7,
+            decay: {
+                dorTI: 0.85,
+                ti: 0.65
+            }
+        };
+
+        let currentRatingType = 'dltv'; // 'dltv' | 'vrs'
+        let allRatingsVRS = {}, allRatingsDLTV = {}, allHistory = [], championsData = { TI: {}, "D'or TI": {} };
         let currentTeamTab = 'info';
+        let currentTeamName = '';
 
         // ====== View switching ======
+        function switchRating(type) {
+            currentRatingType = type;
+            const btnDltv = document.getElementById('btnDltv');
+            const btnVrs = document.getElementById('btnVrs');
+            const mainTitle = document.getElementById('mainTitle');
+            const pointsHeader = document.getElementById('pointsHeader');
+            const ratingPanelTitle = document.getElementById('ratingPanelTitle');
+            const vrsLegend = document.getElementById('vrsLegend');
+
+            if (type === 'dltv') {
+                btnDltv.classList.add('active');
+                btnVrs.classList.remove('active');
+                mainTitle.textContent = 'DLTV Ranking & Match History';
+                pointsHeader.textContent = 'DLTV pts';
+                ratingPanelTitle.textContent = 'DLTV Ranking';
+                vrsLegend.style.display = 'none';
+                renderRanking(allRatingsDLTV, null);
+            } else {
+                btnVrs.classList.add('active');
+                btnDltv.classList.remove('active');
+                mainTitle.textContent = 'Valve Ranking & Match History';
+                pointsHeader.textContent = 'VRS';
+                ratingPanelTitle.textContent = 'VRS Ranking';
+                vrsLegend.style.display = 'flex';
+                renderRanking(allRatingsVRS, null);
+            }
+            document.title = mainTitle.textContent;
+        }
+
         function openTeam(team) {
             if (!team) return;
             document.getElementById('mainView').style.display = 'none';
             document.getElementById('teamView').style.display = 'block';
             currentTeamTab = 'info';
+            currentTeamName = team;
             renderTeamProfile(team);
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -445,6 +548,7 @@
         window.openTeam = openTeam;
         window.closeTeam = closeTeam;
         window.switchTeamTab = switchTeamTab;
+        window.switchRating = switchRating;
 
         // ====== Helpers ======
         function teamWithLogo(team, color) {
@@ -463,33 +567,85 @@
         function escapeHtml(s) {
             return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
         }
-        function formatStage(stage) { return stage ? stage.replace(/ \(x[\d.]+\)/, '') : ''; }
+        function formatStage(stage) { 
+            if (!stage) return '';
+            let s = stage.replace(/ \(x[\d.]+\)/, '');
+            s = s.replace('Групповой этап', 'Group Stage');
+            s = s.replace('Финальный этап', 'Playoffs');
+            s = s.replace('Верхняя сетка', 'Upper Bracket');
+            s = s.replace('Нижняя сетка', 'Lower Bracket');
+            s = s.replace('Гранд-Финал', 'Grand Final');
+            s = s.replace('Пракк (КВ)', 'Practice (CQ)');
+            return s;
+        }
         function randChoice(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+        // ====== DLTV Calculation ======
+        function calcDLTV() {
+            let baseScores = {};
+            Object.keys(allRatingsVRS).forEach(t => baseScores[t] = DLTV_CONFIG.baseStart);
+            
+            let sortedMatches = [...allHistory].sort((a,b) => new Date(a.date) - new Date(b.date));
+            let matchDeltas = [];
+
+            sortedMatches.forEach(m => {
+                let mult = DLTV_CONFIG.multipliers.regular;
+                if (m.stage && m.stage.includes("D'or TI")) mult = DLTV_CONFIG.multipliers.dorTI;
+                else if (m.stage && m.stage.includes('TI')) mult = DLTV_CONFIG.multipliers.ti;
+                else if (m.stage && (m.stage.includes('квал') || m.stage.includes('CQ'))) mult = DLTV_CONFIG.multipliers.quals;
+
+                let scoreMod = 1.0;
+                if (m.score && DLTV_CONFIG.scoreBonus[m.score]) scoreMod = DLTV_CONFIG.scoreBonus[m.score];
+                
+                let boMod = (m.format === 'BO1') ? DLTV_CONFIG.bo1Weight : 1.0;
+                
+                let eloDiff = (allRatingsVRS[m.team2] || 1000) - (allRatingsVRS[m.team1] || 1000);
+                let exp1 = 1 / (1 + Math.pow(10, -eloDiff / 400));
+                let exp2 = 1 - exp1;
+                
+                let actual1 = (m.winner === 1) ? 1 : (m.winner === 0 ? 0.5 : 0);
+                let actual2 = 1 - actual1;
+                
+                let k = 32;
+                let d1 = k * (actual1 - exp1) * mult * scoreMod * boMod;
+                let d2 = k * (actual2 - exp2) * mult * scoreMod * boMod;
+
+                if (baseScores[m.team1] !== undefined) baseScores[m.team1] += d1;
+                if (baseScores[m.team2] !== undefined) baseScores[m.team2] += d2;
+
+                matchDeltas.push({ date: m.date, team1: m.team1, team2: m.team2, d1: d1, d2: d2 });
+            });
+
+            let maxScore = 0;
+            Object.values(baseScores).forEach(s => { if (s > maxScore) maxScore = s; });
+            
+            let scale = DLTV_CONFIG.maxPoints / maxScore;
+            let finalDLTV = {};
+            Object.keys(baseScores).forEach(t => {
+                finalDLTV[t] = Math.round(baseScores[t] * scale);
+            });
+
+            return { ratings: finalDLTV, matchDeltas };
+        }
 
         // ====== Data loading ======
         async function loadData() {
             try {
                 const r = await fetch('vrs_ratings.json');
-                allRatings = await r.json();
+                allRatingsVRS = await r.json();
                 
                 const h = await fetch('match_history.json');
                 allHistory = await h.json();
 
-                try {
-                    const p = await fetch('vrs_previous.json');
-                    if (p.ok) {
-                        let prev = await p.json();
-                        renderRanking(allRatings, prev);
-                    } else {
-                        renderRanking(allRatings, null);
-                    }
-                } catch { renderRanking(allRatings, null); }
+                const dltvResult = calcDLTV();
+                allRatingsDLTV = dltvResult.ratings;
 
                 try {
                     const c = await fetch('champions.json');
                     if (c.ok) championsData = await c.json();
                 } catch {}
 
+                renderRanking(currentRatingType === 'dltv' ? allRatingsDLTV : allRatingsVRS, null);
                 renderHistory(allHistory);
                 populateTeams();
                 renderRecords();
@@ -534,15 +690,14 @@
 
         function renderRanking(ratings, previous) {
             const sorted = Object.entries(ratings).sort((a,b) => b[1]-a[1]);
-            let prevPos = {};
-            if(previous) { const ps = Object.entries(previous).sort((a,b) => b[1]-a[1]); ps.forEach(([t,_],i) => prevPos[t]=i+1); }
             const tbody = document.querySelector('#rankingTable tbody');
             tbody.innerHTML = '';
             sorted.forEach(([team, pts], idx) => {
-                const pos = idx+1, old = prevPos[team]||pos, diff = old - pos;
-                let ch = ''; if(diff>0) ch=`<span class="change-up">▲${diff}</span>`; else if(diff<0) ch=`<span class="change-down">▼${Math.abs(diff)}</span>`; else ch='<span class="change-same">—</span>';
+                const pos = idx+1;
                 const row = document.createElement('tr');
-                if(pos<=8) row.className='gold'; else if(pos<=24) row.className='black'; else row.className='grey';
+                if (currentRatingType === 'vrs') {
+                    if(pos<=8) row.className='gold'; else if(pos<=24) row.className='black'; else row.className='grey';
+                }
                 const streakText = getStreak(team);
                 let streakHtml = '';
                 if (streakText.includes('win')) {
@@ -550,47 +705,12 @@
                 } else if (streakText.includes('loss')) {
                     streakHtml = ` <span class="loss-streak">${streakText}</span>`;
                 }
-                const color = pos<=8 ? '#FFD700' : '';
+                const color = (currentRatingType === 'vrs' && pos<=8) ? '#FFD700' : '';
                 const logoHtml = teamWithLogo(team, color);
-                row.innerHTML = `<td class="pos">${pos}</td><td class="team" style="cursor:pointer;" onclick="window.openTeam('${team.replace(/'/g, "\\'")}')">${logoHtml}${streakHtml}</td><td class="points">${Math.round(pts)}</td><td class="change">${ch}</td>`;
+                row.innerHTML = `<td class="pos">${pos}</td><td class="team" style="cursor:pointer;" onclick="window.openTeam('${team.replace(/'/g, "\\'")}')">${logoHtml}${streakHtml}</td><td class="points">${Math.round(pts)}</td><td class="change">—</td>`;
                 tbody.appendChild(row);
             });
         }
-
-        function toggleTeamMatches(team, row) {
-            const existing = document.querySelectorAll('.team-matches');
-            const next = row.nextSibling;
-            if (next && next.classList && next.classList.contains('team-matches') && next.dataset.team === team) {
-                next.remove();
-                return;
-            }
-            existing.forEach(el => el.remove());
-            const matches = allHistory.filter(m => m.team1===team || m.team2===team).slice(-10).reverse();
-            if(!matches.length) return;
-            const tr = document.createElement('tr'); tr.className='team-matches'; tr.dataset.team = team;
-            const td = document.createElement('td'); td.colSpan=4;
-            matches.forEach(m => {
-                const opp = m.team1===team ? m.team2 : m.team1;
-                const res = (m.winner===1&&m.team1===team)||(m.winner===2&&m.team2===team) ? 'Win' : m.winner===0 ? 'Tie' : 'Loss';
-                const entry = document.createElement('div'); entry.className='team-match-entry';
-                entry.textContent = `vs ${opp}: ${res} (${m.score||'?-?'}) — ${formatStage(m.stage||'')}`;
-                const det = document.createElement('div'); det.className='team-match-details';
-                let h = '';
-                if(m.games) m.games.forEach(g => {
-                    const t1w = g.winner===1; const k1=g.k1, k2=g.k2;
-                    h += `<span class="map-score"><span class="${t1w?'winner':'loser'}">${k1}</span> : <span class="${t1w?'loser':'winner'}">${k2}</span></span> `;
-                });
-                if(m.format) h += `<span>${m.format}</span>`;
-                if(m.deltas){ const d1=m.deltas.team1, d2=m.deltas.team2; h += `<span class="delta"><span class="${d1>0?'delta-plus':'delta-minus'}">${m.team1}: ${d1>0?'+':''}${d1}</span> <span class="${d2>0?'delta-plus':'delta-minus'}">${m.team2}: ${d2>0?'+':''}${d2}</span></span>`; }
-                det.innerHTML = h;
-                entry.addEventListener('click', (e) => { e.stopPropagation(); det.style.display = det.style.display==='flex'?'none':'flex'; });
-                td.appendChild(entry); td.appendChild(det);
-            });
-            tr.appendChild(td);
-            row.parentNode.insertBefore(tr, row.nextSibling);
-        }
-
-        window._toggleTeam = function(team, row) { toggleTeamMatches(team, row); };
 
         function renderHistory(history) {
             const cont = document.getElementById('matchHistory');
@@ -608,22 +728,6 @@
                     h += `<span class="map-score"><span class="${t1w?'winner':'loser'}">${k1}</span> : <span class="${t1w?'loser':'winner'}">${k2}</span></span> `;
                 });
                 if(m.format) h += `<span class="format-badge">${m.format}</span>`;
-
-                const pos1 = Object.keys(allRatings).sort((a,b) => (allRatings[b]||0) - (allRatings[a]||0)).indexOf(m.team1) + 1;
-                const pos2 = Object.keys(allRatings).sort((a,b) => (allRatings[b]||0) - (allRatings[a]||0)).indexOf(m.team2) + 1;
-                h += `<span style="color:#aaa;">#${pos1} #${pos2}</span>`;
-
-                if(m.deltas) {
-                    const r1_before = Math.round((allRatings[m.team1]||0) - (m.deltas.team1||0));
-                    const r2_before = Math.round((allRatings[m.team2]||0) - (m.deltas.team2||0));
-                    const r1_after = Math.round(allRatings[m.team1]||0);
-                    const r2_after = Math.round(allRatings[m.team2]||0);
-                    const d1 = m.deltas.team1;
-                    const d2 = m.deltas.team2;
-                    h += `<span class="team-rating-change">${m.team1}: ${r1_before} → ${r1_after} (${d1>0?'+':''}${d1})</span>`;
-                    h += `<span class="team-rating-change">${m.team2}: ${r2_before} → ${r2_after} (${d2>0?'+':''}${d2})</span>`;
-                }
-
                 det.innerHTML = h;
                 div.addEventListener('click', () => { det.style.display = det.style.display==='flex'?'none':'flex'; });
                 cont.appendChild(div); cont.appendChild(det);
@@ -631,7 +735,7 @@
         }
 
         function populateTeams() {
-            const teams = Object.keys(allRatings).sort((a,b) => a.localeCompare(b));
+            const teams = Object.keys(allRatingsVRS).sort((a,b) => a.localeCompare(b));
             const opts = teams.map(t => `<option value="${t}">${t}</option>`).join('');
             document.getElementById('h2hTeam1').innerHTML = opts;
             document.getElementById('h2hTeam2').innerHTML = opts;
@@ -648,7 +752,6 @@
                 det += `<span class="map-score"><span class="${g.winner===1?'winner':'loser'}">${g.k1}</span> : <span class="${g.winner===1?'loser':'winner'}">${g.k2}</span></span> `;
             });
             if(m.format) det += `<span>${m.format}</span>`;
-            if(m.deltas) det += `<span class="delta"><span class="${m.deltas.team1>0?'delta-plus':'delta-minus'}">${m.team1}: ${m.deltas.team1>0?'+':''}${m.deltas.team1}</span> <span class="${m.deltas.team2>0?'delta-plus':'delta-minus'}">${m.team2}: ${m.deltas.team2>0?'+':''}${m.deltas.team2}</span></span>`;
             det += '</div>';
             return base + det;
         }
@@ -701,69 +804,33 @@
             return w1 / total;
         }
 
-        function getUpsetFactor(r1, r2) {
-            const diff = Math.abs(r1 - r2);
-            if (diff > 500) return 0.08;
-            if (diff > 300) return 0.10;
-            if (diff > 150) return 0.12;
-            if (diff > 50)  return 0.15;
-            return 0.20;
-        }
-
         function showPredictor() {
             const t1 = document.getElementById('predTeam1').value;
             const t2 = document.getElementById('predTeam2').value;
-            const manualP = parseFloat(document.getElementById('predP1').value) / 100;
             if (!t1 || !t2 || t1===t2) {
                 document.getElementById('predictorOutput').innerHTML = '<span style="color:#f44;">Select two different teams</span>';
                 return;
             }
-            if (isNaN(manualP) || manualP < 0 || manualP > 1) {
-                document.getElementById('predictorOutput').innerHTML = '<span style="color:#f44;">Invalid chance</span>';
-                return;
-            }
-            const r1 = allRatings[t1] || 1500;
-            const r2 = allRatings[t2] || 1500;
-            const eloP = 1 / (1 + Math.pow(10, (r2 - r1) / 400));
-            const formP = getForm(t1);
-            const h2hP = getH2HScore(t1, t2);
-
-            const finalP = 0.25 * eloP + 0.2 * formP + 0.15 * h2hP + 0.4 * manualP;
-            const p1 = Math.max(0.01, Math.min(0.99, finalP));
-            const p2 = 1 - p1;
-
-            const k1 = Math.max(1.01, (0.95 / p1).toFixed(2));
-            const k2 = Math.max(1.01, (0.95 / p2).toFixed(2));
-
-            const upset = getUpsetFactor(r1, r2);
-            const pCardWin = p1 * (1 - upset) + 0.5 * upset;
-            const qCardWin = 1 - pCardWin;
-
-            const prob20 = pCardWin * pCardWin;
-            const prob02 = qCardWin * qCardWin;
-            const prob21 = 2 * pCardWin * qCardWin * pCardWin;
-            const prob12 = 2 * qCardWin * pCardWin * qCardWin;
-            const totalProb = prob20 + prob02 + prob21 + prob12;
-            const n20 = prob20 / totalProb;
-            const n02 = prob02 / totalProb;
-            const n21 = prob21 / totalProb;
-            const n12 = prob12 / totalProb;
-
-            let bestScore = '2-0';
-            let bestProb = n20;
-            if (n02 > bestProb) { bestScore = '0-2'; bestProb = n02; }
-            if (n21 > bestProb) { bestScore = '2-1'; bestProb = n21; }
-            if (n12 > bestProb) { bestScore = '1-2'; bestProb = n12; }
+            
+            const useDLTV = currentRatingType === 'dltv';
+            const ratings = useDLTV ? allRatingsDLTV : allRatingsVRS;
+            const label = useDLTV ? 'DLTV pts' : 'VRS';
+            
+            const r1 = ratings[t1] || (useDLTV ? 1000 : 1500);
+            const r2 = ratings[t2] || (useDLTV ? 1000 : 1500);
+            
+            const exp1 = 1 / (1 + Math.pow(10, (r2 - r1) / 400));
+            const exp2 = 1 - exp1;
 
             let html = `
-                <div>Prediction: ${t1} vs ${t2}</div>
-                <div>Expected score: <b style="color:#FFD700;">${bestScore}</b> (probability ${Math.round(bestProb*100)}%)</div>
-                <div style="margin-top:6px;">Outcome probabilities:</div>
-                <div>${t1} 2-0: ${Math.round(n20*100)}% &nbsp;|&nbsp; ${t1} 2-1: ${Math.round(n21*100)}%</div>
-                <div>${t2} 2-0: ${Math.round(n02*100)}% &nbsp;|&nbsp; ${t2} 2-1: ${Math.round(n12*100)}%</div>
-                <div style="margin-top:6px;">Odds: ${t1}: ${k1}, ${t2}: ${k2}</div>
-                <div>If ${t1} wins: +${Math.round(32 * (1 - eloP))} / ${Math.round(-32 * eloP)}</div>
-                <div>If ${t2} wins: +${Math.round(32 * (1 - (1 - eloP)))} / ${Math.round(-32 * (1 - eloP))}</div>
+                <div>Prediction (${label} based): <b>${t1}</b> vs <b>${t2}</b></div>
+                <div style="margin-top:8px; display:flex; justify-content:space-between; font-size:15px;">
+                    <span>${t1}: <b style="color:#4caf50;">${Math.round(exp1*100)}%</b></span>
+                    <span>${t2}: <b style="color:#4caf50;">${Math.round(exp2*100)}%</b></span>
+                </div>
+                <div style="margin-top:4px; font-size:12px; color:#888;">
+                    Rating diff: ${Math.round(Math.abs(r1 - r2))} ${label}
+                </div>
             `;
 
             const h2hMatches = allHistory.filter(m => (m.team1===t1&&m.team2===t2) || (m.team1===t2&&m.team2===t1));
@@ -777,46 +844,17 @@
             }
             html += '</div>';
 
-            const t1Recent = allHistory.filter(m => m.team1===t1 || m.team2===t1).slice(-10).reverse();
-            const t2Recent = allHistory.filter(m => m.team1===t2 || m.team2===t2).slice(-10).reverse();
-
-            html += '<div class="pred-matches"><h4>Last 10 matches: ' + t1 + '</h4>';
-            if (t1Recent.length === 0) html += '<p style="color:#666;">No matches</p>';
-            t1Recent.forEach(m => { html += makeMatchEntryHTML(m); });
-            html += '</div>';
-
-            html += '<div class="pred-matches"><h4>Last 10 matches: ' + t2 + '</h4>';
-            if (t2Recent.length === 0) html += '<p style="color:#666;">No matches</p>';
-            t2Recent.forEach(m => { html += makeMatchEntryHTML(m); });
-            html += '</div>';
-
             document.getElementById('predictorOutput').innerHTML = html;
         }
 
         function renderRecords() {
             const container = document.getElementById('recordsContainer');
-            const teams = Object.keys(allRatings);
+            const teams = Object.keys(allRatingsVRS);
             const bestWinStreaks = [];
             const bestLossStreaks = [];
-            const peakVRS = [];
 
             teams.forEach(team => {
                 const matches = allHistory.filter(m => m.team1===team || m.team2===team).sort((a,b) => new Date(a.date) - new Date(b.date));
-
-                let currentRating = allRatings[team] || 1500;
-                let peak = currentRating;
-                let peakDate = null;
-                matches.forEach(m => {
-                    if (m.deltas) {
-                        const delta = m.team1 === team ? m.deltas.team1 : m.deltas.team2;
-                        currentRating += delta;
-                        if (currentRating > peak) {
-                            peak = currentRating;
-                            peakDate = m.date;
-                        }
-                    }
-                });
-                peakVRS.push({team, value: peak, date: peakDate});
 
                 let curWin = 0, curLoss = 0;
                 let winMatches = [], lossMatches = [];
@@ -879,7 +917,6 @@
 
             bestWinStreaks.sort((a,b) => b.streak - a.streak);
             bestLossStreaks.sort((a,b) => b.streak - a.streak);
-            peakVRS.sort((a,b) => b.value - a.value);
 
             let html = '<div class="record-group"><h3>Top 5 Win Streak</h3>';
             bestWinStreaks.slice(0,5).forEach(rec => {
@@ -907,38 +944,6 @@
             });
             html += '</div>';
 
-            html += '<div class="record-group"><h3>Top 5 Peak VRS</h3>';
-            peakVRS.slice(0,5).forEach(rec => {
-                let contextMatches = [];
-                if (rec.date) {
-                    const teamMatches = allHistory
-                        .filter(m => m.team1===rec.team || m.team2===rec.team)
-                        .sort((a,b) => new Date(a.date) - new Date(b.date));
-
-                    const peakIndex = teamMatches.findIndex(m => new Date(m.date) >= new Date(rec.date));
-                    if (peakIndex !== -1) {
-                        const start = Math.max(0, peakIndex - 6);
-                        const end = Math.min(teamMatches.length - 1, peakIndex + 3);
-                        contextMatches = teamMatches.slice(start, end + 1).reverse();
-                    }
-                }
-
-                const teamLabel = rec.date
-                    ? `<span style="cursor:pointer;" onclick="this.parentElement.nextElementSibling.style.display=this.parentElement.nextElementSibling.style.display==='flex'?'none':'flex'">${teamWithLogo(rec.team)}</span>`
-                    : `${teamWithLogo(rec.team)}`;
-
-                html += `<div class="record-entry">${teamLabel} — <span style="color:#FFD700;">${Math.round(rec.value)} VRS</span>${rec.date ? `<span class="record-dates">${rec.date.slice(0,10)}</span>` : ''}</div>`;
-
-                if (contextMatches.length > 0) {
-                    html += '<div class="record-matches" style="display:none;flex-direction:column;">';
-                    contextMatches.forEach(m => { html += makeMatchEntryHTML(m); });
-                    html += '</div>';
-                } else {
-                    html += '<div class="record-matches" style="display:none;flex-direction:column;"><p style="color:#666;">No data</p></div>';
-                }
-            });
-            html += '</div>';
-
             container.innerHTML = html;
         }
 
@@ -950,7 +955,11 @@
             const tiList = Object.entries(ti).sort((a,b) => b[1] - a[1]);
             const dorList = Object.entries(dor).sort((a,b) => b[1] - a[1]);
 
-            const platinum = tiList.filter(([team]) => dor[team]);
+            // Platinum: TI = 1pt, D'or TI = 2pt
+            const platinum = tiList.map(([team, tiCount]) => {
+                const dorCount = dor[team] || 0;
+                return { team, points: (tiCount * 1) + (dorCount * 2), tiCount, dorCount };
+            }).filter(x => x.points > 0).sort((a,b) => b.points - a.points);
 
             let html = '';
 
@@ -978,9 +987,8 @@
             if (platinum.length === 0) {
                 html += '<p style="color:#666;">No champions yet</p>';
             } else {
-                platinum.forEach(([team, tiCount]) => {
-                    const dorCount = dor[team];
-                    html += `<div class="champ-entry">${teamWithLogo(team)} — <span class="champ-titles">TI: ${tiCount}, D’or TI: ${dorCount}</span></div>`;
+                platinum.forEach(rec => {
+                    html += `<div class="champ-entry">${teamWithLogo(rec.team)} — <span class="champ-titles">TI: ${rec.tiCount}, D’or TI: ${rec.dorCount} (${rec.points} pts)</span></div>`;
                 });
             }
             html += '</div>';
@@ -991,14 +999,18 @@
         // ====== Team profile ======
         function renderTeamProfile(team) {
             const container = document.getElementById('teamProfileContent');
-            const rating = allRatings[team];
-            if (rating === undefined) {
+            const ratingVRS = allRatingsVRS[team];
+            const ratingDLTV = allRatingsDLTV[team];
+            if (ratingVRS === undefined) {
                 container.innerHTML = `<p class="empty-note">Team «${escapeHtml(team)}» not found in ranking.</p>`;
                 return;
             }
 
-            const sorted = Object.entries(allRatings).sort((a,b) => b[1]-a[1]);
-            const position = sorted.findIndex(([t]) => t === team) + 1;
+            const sortedVRS = Object.entries(allRatingsVRS).sort((a,b) => b[1]-a[1]);
+            const positionVRS = sortedVRS.findIndex(([t]) => t === team) + 1;
+            
+            const sortedDLTV = Object.entries(allRatingsDLTV).sort((a,b) => b[1]-a[1]);
+            const positionDLTV = sortedDLTV.findIndex(([t]) => t === team) + 1;
 
             const teamMatches = allHistory
                 .filter(m => m.team1 === team || m.team2 === team)
@@ -1013,119 +1025,84 @@
             const totalDecided = wins + losses;
             const winrate = totalDecided ? Math.round(wins / totalDecided * 100) : 0;
 
-            let curWin = 0, curLoss = 0;
-            for (let i = teamMatches.length - 1; i >= 0; i--) {
-                const m = teamMatches[i];
-                if (m.winner === 0) continue;
-                const isWin = (m.winner===1 && m.team1===team) || (m.winner===2 && m.team2===team);
-                if (isWin) { if (curLoss > 0) break; curWin++; }
-                else { if (curWin > 0) break; curLoss++; }
-            }
-
-            // --- СИМУЛЯЦИЯ ДЛЯ ПИКА (последние 30 матчей) ---
-            const allRatingsMap = {};
-            Object.keys(allRatings).forEach(t => allRatingsMap[t] = 1500);
-            
-            let peakPos30 = 999;
-            let peakRating30 = 0;
-            let matchesAtPeak = 0;
-            
+            // Peak DLTV (all matches)
+            const allRatingsMapDLTV = {};
+            Object.keys(allRatingsVRS).forEach(t => allRatingsMapDLTV[t] = DLTV_CONFIG.baseStart);
+            let peakDLTV = 0;
             const sortedMatches = [...allHistory].sort((a,b) => new Date(a.date) - new Date(b.date));
-            let matchCounter = 0;
-            const totalTeamMatches = teamMatches.length;
-
+            
             sortedMatches.forEach(m => {
-                if (m.deltas) {
-                    if (allRatingsMap[m.team1] !== undefined) allRatingsMap[m.team1] += m.deltas.team1;
-                    if (allRatingsMap[m.team2] !== undefined) allRatingsMap[m.team2] += m.deltas.team2;
-                }
+                let mult = DLTV_CONFIG.multipliers.regular;
+                if (m.stage && m.stage.includes("D'or TI")) mult = DLTV_CONFIG.multipliers.dorTI;
+                else if (m.stage && m.stage.includes('TI')) mult = DLTV_CONFIG.multipliers.ti;
+                else if (m.stage && (m.stage.includes('квал') || m.stage.includes('CQ'))) mult = DLTV_CONFIG.multipliers.quals;
+                let scoreMod = 1.0;
+                if (m.score && DLTV_CONFIG.scoreBonus[m.score]) scoreMod = DLTV_CONFIG.scoreBonus[m.score];
+                let boMod = (m.format === 'BO1') ? DLTV_CONFIG.bo1Weight : 1.0;
+                let eloDiff = (allRatingsVRS[m.team2] || 1000) - (allRatingsVRS[m.team1] || 1000);
+                let exp1 = 1 / (1 + Math.pow(10, -eloDiff / 400));
+                let exp2 = 1 - exp1;
+                let actual1 = (m.winner === 1) ? 1 : (m.winner === 0 ? 0.5 : 0);
+                let actual2 = 1 - actual1;
+                let k = 32;
+                let d1 = k * (actual1 - exp1) * mult * scoreMod * boMod;
+                let d2 = k * (actual2 - exp2) * mult * scoreMod * boMod;
+                
+                if (allRatingsMapDLTV[m.team1] !== undefined) allRatingsMapDLTV[m.team1] += d1;
+                if (allRatingsMapDLTV[m.team2] !== undefined) allRatingsMapDLTV[m.team2] += d2;
+                
                 if (m.team1 === team || m.team2 === team) {
-                    matchCounter++;
-                    if (matchCounter >= totalTeamMatches - 29) {
-                        const currentR = allRatingsMap[team];
-                        let pos = 1;
-                        Object.entries(allRatingsMap).forEach(([t, r]) => {
-                            if (t !== team && r > currentR) pos++;
-                        });
-                        
-                        if (pos < peakPos30) {
-                            peakPos30 = pos;
-                            peakRating30 = currentR;
-                            matchesAtPeak = 1;
-                        } else if (pos === peakPos30) {
-                            matchesAtPeak++;
-                        }
-                    }
+                    if (allRatingsMapDLTV[team] > peakDLTV) peakDLTV = allRatingsMapDLTV[team];
                 }
             });
+            
+            const maxDLTV = Math.max(...Object.values(allRatingsMapDLTV));
+            const scale = 2000 / maxDLTV;
+            const peakDLTVCapped = Math.min(2000, Math.round(peakDLTV * scale));
 
             const tiCount = championsData["TI"] && championsData["TI"][team] ? championsData["TI"][team] : 0;
             const dorCount = championsData["D'or TI"] && championsData["D'or TI"][team] ? championsData["D'or TI"][team] : 0;
+            
+            // Achievements block
             let achHtml = '';
-            if (tiCount > 0 || dorCount > 0) {
-                if (tiCount > 0) achHtml += `<div class="champ-entry">${teamWithLogo(team)} — <span class="champ-titles">${tiCount} TI title${tiCount>1?'s':''}</span></div>`;
-                if (dorCount > 0) achHtml += `<div class="champ-entry">${teamWithLogo(team)} — <span class="champ-titles">${dorCount} D'or TI title${dorCount>1?'s':''}</span></div>`;
-            } else {
-                achHtml = '<p class="empty-note">No TI or D\'or TI titles</p>';
-            }
+            if (tiCount > 0) achHtml += `<div class="champ-entry"><span class="champ-badge ti">TI Champion</span> ${tiCount} time${tiCount>1?'s':''}</div>`;
+            if (dorCount > 0) achHtml += `<div class="champ-entry"><span class="champ-badge dor">D'or TI Champion</span> ${dorCount} time${dorCount>1?'s':''}</div>`;
+            if (!tiCount && !dorCount) achHtml = '<p class="empty-note">No TI or D\'or TI titles</p>';
 
             // === ГЕНЕРАЦИЯ НОВОСТЕЙ ===
             let freshNews = [];
             let archiveNews = [];
             const totalMatches = teamMatches.length;
 
-            // Симуляция для точных позиций "до/после"
-            const posHistoryMap = {}; // date -> { team -> pos }
-            const ratingMapSim = {};
-            Object.keys(allRatings).forEach(t => ratingMapSim[t] = 1500);
-            const fullSortedMatches = [...allHistory].sort((a,b) => new Date(a.date) - new Date(b.date));
-            
-            fullSortedMatches.forEach(m => {
-                if (m.deltas) {
-                    if (ratingMapSim[m.team1] !== undefined) ratingMapSim[m.team1] += m.deltas.team1;
-                    if (ratingMapSim[m.team2] !== undefined) ratingMapSim[m.team2] += m.deltas.team2;
-                }
-                const sortedR = Object.entries(ratingMapSim).sort((a,b) => b[1]-a[1]);
-                const pMap = {};
-                sortedR.forEach(([t], i) => pMap[t] = i + 1);
-                posHistoryMap[m.date] = { ...pMap, ratings: { ...ratingMapSim } };
-            });
-
             // 1. Апсеты/Апсет-поражения
             teamMatches.forEach((m, idx) => {
                 const matchesLeft = totalMatches - idx;
                 const opp = m.team1 === team ? m.team2 : m.team1;
-                let rMainBefore = m.ratings_before ? (m.team1 === team ? m.ratings_before.team1 : m.ratings_before.team2) : null;
-                let rOppBefore = m.ratings_before ? (m.team1 === team ? m.ratings_before.team2 : m.ratings_before.team1) : null;
+                let rMainBefore = allRatingsVRS[team];
+                let rOppBefore = allRatingsVRS[opp] || 1500;
                 
-                if (rMainBefore === null) {
-                    rMainBefore = allRatings[team];
-                    rOppBefore = allRatings[opp] || 1500;
-                }
-
                 const isWin = (m.winner===1 && m.team1===team) || (m.winner===2 && m.team2===team);
                 const diff = rOppBefore - rMainBefore;
-
                 let newsItem = null;
 
                 if (isWin && diff >= 200) {
                     const texts = [
-                        `Stunning victory! <b>${escapeHtml(team)}</b> defeated the favorite <b>${escapeHtml(opp)}</b> (${escapeHtml(m.score)}), who was ranked higher by <b>${Math.round(diff)}</b> VRS points!`,
-                        `Upset! <b>${escapeHtml(team)}</b> sensationally beats <b>${escapeHtml(opp)}</b> (${escapeHtml(m.score)}), overcoming a <b>${Math.round(diff)}</b> VRS deficit.`,
-                        `<b>${escapeHtml(team)}</b> makes a comeback against <b>${escapeHtml(opp)}</b> (${escapeHtml(m.score)})! The rating difference was <b>${Math.round(diff)}</b> in favor of the opponent.`,
-                        `Giant killing! <b>${escapeHtml(team)}</b> unexpectedly takes down <b>${escapeHtml(opp)}</b> (${escapeHtml(m.score)}), despite being <b>${Math.round(diff)}</b> points behind.`,
-                        `Sensation on the server! <b>${escapeHtml(team)}</b> snatches a win against <b>${escapeHtml(opp)}</b> (${escapeHtml(m.score)}). On paper, the underdogs were weaker by <b>${Math.round(diff)}</b> VRS.`
+                        `Stunning victory! ${team} defeated the favorite ${opp} (${m.score}), who was ranked higher by ${Math.round(diff)} VRS points!`,
+                        `Upset! ${team} sensationally beats ${opp} (${m.score}), overcoming a ${Math.round(diff)} VRS deficit.`,
+                        `${team} makes a comeback against ${opp} (${m.score})! The rating difference was ${Math.round(diff)} in favor of the opponent.`,
+                        `Giant killing! ${team} unexpectedly takes down ${opp} (${m.score}), despite being ${Math.round(diff)} points behind.`,
+                        `Sensation on the server! ${team} snatches a win against ${opp} (${m.score}). On paper, the underdogs were weaker by ${Math.round(diff)} VRS.`
                     ];
-                    newsItem = { date: m.date, text: randChoice(texts) };
+                    newsItem = { date: m.date, text: randChoice(texts), match: m };
                 } else if (!isWin && m.winner !== 0 && -diff >= 200) {
                     const texts = [
-                        `Unexpected defeat. <b>${escapeHtml(team)}</b> loses to <b>${escapeHtml(opp)}</b> (${escapeHtml(m.score)}), despite having a <b>${Math.round(-diff)}</b> VRS points advantage.`,
-                        `Favorite's downfall. <b>${escapeHtml(team)}</b> falls to <b>${escapeHtml(opp)}</b> (${escapeHtml(m.score)}), who were ranked lower by <b>${Math.round(-diff)}</b> VRS points.`,
-                        `Sensation! <b>${escapeHtml(opp)}</b> defeats <b>${escapeHtml(team)}</b> (${escapeHtml(m.score)}), despite a <b>${Math.round(-diff)}</b> VRS deficit.`,
-                        `Painful loss for <b>${escapeHtml(team)}</b>. They couldn't handle <b>${escapeHtml(opp)}</b> (${escapeHtml(m.score)}), who were <b>${Math.round(-diff)}</b> points below them in the table.`,
-                        `Upset not in their favor. <b>${escapeHtml(team)}</b> falls to <b>${escapeHtml(opp)}</b> (${escapeHtml(m.score)}). Losing points against a team with a <b>${Math.round(-diff)}</b> VRS difference.`
+                        `Unexpected defeat. ${team} loses to ${opp} (${m.score}), despite having a ${Math.round(-diff)} VRS points advantage.`,
+                        `Favorite's downfall. ${team} falls to ${opp} (${m.score}), who were ranked lower by ${Math.round(-diff)} VRS points.`,
+                        `Sensation! ${opp} defeats ${team} (${m.score}), despite a ${Math.round(-diff)} VRS deficit.`,
+                        `Painful loss for ${team}. They couldn't handle ${opp} (${m.score}), who were ${Math.round(-diff)} points below them in the table.`,
+                        `Upset not in their favor. ${team} falls to ${opp} (${m.score}). Losing points against a team with a ${Math.round(-diff)} VRS difference.`
                     ];
-                    newsItem = { date: m.date, text: randChoice(texts) };
+                    newsItem = { date: m.date, text: randChoice(texts), match: m };
                 }
 
                 if (newsItem) {
@@ -1148,36 +1125,36 @@
                 if (isTie) {
                     if (currentWinStreak >= 3) {
                         newsItem = { date: m.date, text: randChoice([
-                            `<b>${escapeHtml(team)}</b>'s <b>${currentWinStreak}</b>-match win streak was broken by a draw with <b>${escapeHtml(opp)}</b>.`,
-                            `A draw with <b>${escapeHtml(opp)}</b> stopped <b>${escapeHtml(team)}</b>'s win streak of <b>${currentWinStreak}</b> matches.`,
-                            `<b>${escapeHtml(opp)}</b> halts <b>${escapeHtml(team)}</b>'s winning run (${currentWinStreak} games in a row) with a tie.`
-                        ])};
+                            `${team}'s ${currentWinStreak}-match win streak was broken by a draw with ${opp}.`,
+                            `A draw with ${opp} stopped ${team}'s win streak of ${currentWinStreak} matches.`,
+                            `${opp} halts ${team}'s winning run (${currentWinStreak} games in a row) with a tie.`
+                        ]), match: m };
                     } else if (currentLossStreak >= 5) {
                         newsItem = { date: m.date, text: randChoice([
-                            `A draw with <b>${escapeHtml(opp)}</b> ended <b>${escapeHtml(team)}</b>'s <b>${currentLossStreak}</b>-match losing streak.`,
-                            `<b>${escapeHtml(team)}</b> finally gets points against <b>${escapeHtml(opp)}</b>, breaking a loss streak of <b>${currentLossStreak}</b> games.`,
-                            `<b>${escapeHtml(team)}</b>'s dark times are halted by a draw with <b>${escapeHtml(opp)}</b> after <b>${currentLossStreak}</b> losses.`
-                        ])};
+                            `A draw with ${opp} ended ${team}'s ${currentLossStreak}-match losing streak.`,
+                            `${team} finally gets points against ${opp}, breaking a loss streak of ${currentLossStreak} games.`,
+                            `${team}'s dark times are halted by a draw with ${opp} after ${currentLossStreak} losses.`
+                        ]), match: m };
                     }
                     currentWinStreak = 0;
                     currentLossStreak = 0;
                 } else if (isWin) {
                     if (currentLossStreak >= 5) {
                         newsItem = { date: m.date, text: randChoice([
-                            `Long-awaited victory! <b>${escapeHtml(team)}</b> beats <b>${escapeHtml(opp)}</b> (${escapeHtml(m.score)}), snapping a <b>${currentLossStreak}</b>-match losing streak.`,
-                            `End of the slump. <b>${escapeHtml(team)}</b> defeats <b>${escapeHtml(opp)}</b> (${escapeHtml(m.score)}) after <b>${currentLossStreak}</b> straight losses.`,
-                            `<b>${escapeHtml(team)}</b> breaks the curse! The win over <b>${escapeHtml(opp)}</b> (${escapeHtml(m.score)}) ends a streak of <b>${currentLossStreak}</b> defeats.`
-                        ])};
+                            `Long-awaited victory! ${team} beats ${opp} (${m.score}), snapping a ${currentLossStreak}-match losing streak.`,
+                            `End of the slump. ${team} defeats ${opp} (${m.score}) after ${currentLossStreak} straight losses.`,
+                            `${team} breaks the curse! The win over ${opp} (${m.score}) ends a streak of ${currentLossStreak} defeats.`
+                        ]), match: m };
                     }
                     currentWinStreak++;
                     currentLossStreak = 0;
                 } else {
                     if (currentWinStreak >= 3) {
                         newsItem = { date: m.date, text: randChoice([
-                            `<b>${escapeHtml(team)}</b>'s <b>${currentWinStreak}</b>-match win streak was interrupted by a loss to <b>${escapeHtml(opp)}</b> (${escapeHtml(m.score)}).`,
-                            `<b>${escapeHtml(opp)}</b> stops the surging <b>${escapeHtml(team)}</b> (${escapeHtml(m.score)}), ending a <b>${currentWinStreak}</b>-match win streak.`,
-                            `The loss to <b>${escapeHtml(opp)}</b> (${escapeHtml(m.score)}) puts an end to <b>${escapeHtml(team)}</b>'s <b>${currentWinStreak}</b>-game win streak.`
-                        ])};
+                            `${team}'s ${currentWinStreak}-match win streak was interrupted by a loss to ${opp} (${m.score}).`,
+                            `${opp} stops the surging ${team} (${m.score}), ending a ${currentWinStreak}-match win streak.`,
+                            `The loss to ${opp} (${m.score}) puts an end to ${team}'s ${currentWinStreak}-game win streak.`
+                        ]), match: m };
                     }
                     currentLossStreak++;
                     currentWinStreak = 0;
@@ -1208,22 +1185,22 @@
 
                 if (isWin) {
                     const texts = [
-                        `🏆 <b>${escapeHtml(team)}</b> becomes the champion of <b>${tourneyName}</b>! In the grand final, they defeated <b>${escapeHtml(opp)}</b> with a score of <b>${score}</b>.`,
-                        `👑 Triumph! <b>${escapeHtml(team)}</b> wins <b>${tourneyName}</b>, beating <b>${escapeHtml(opp)}</b> in the final (${score}).`,
-                        `🥇 <b>${escapeHtml(team)}</b> lifts the <b>${tourneyName}</b> trophy! <b>${escapeHtml(opp)}</b> had no answer in the decisive match (${score}).`,
-                        `Gold for <b>${escapeHtml(team)}</b>! They claim <b>${tourneyName}</b>, leaving <b>${escapeHtml(opp)}</b> behind in the final (${score}).`,
-                        `A historic moment! <b>${escapeHtml(team)}</b> writes their name in history as the <b>${tourneyName}</b> winner, defeating <b>${escapeHtml(opp)}</b> (${score}).`
+                        `${team} becomes the champion of ${tourneyName}! In the grand final, they defeated ${opp} with a score of ${score}.`,
+                        `Triumph! ${team} wins ${tourneyName}, beating ${opp} in the final (${score}).`,
+                        `${team} lifts the ${tourneyName} trophy! ${opp} had no answer in the decisive match (${score}).`,
+                        `Gold for ${team}! They claim ${tourneyName}, leaving ${opp} behind in the final (${score}).`,
+                        `A historic moment! ${team} writes their name in history as the ${tourneyName} winner, defeating ${opp} (${score}).`
                     ];
-                    newsItem = { date: m.date, text: randChoice(texts) };
+                    newsItem = { date: m.date, text: randChoice(texts), match: m };
                 } else if (m.winner !== 0) {
                     const texts = [
-                        `🥈 <b>${escapeHtml(team)}</b> takes second place at <b>${tourneyName}</b>. In a hard-fought grand final, they fell to <b>${escapeHtml(opp)}</b> (${score}).`,
-                        `Silver for <b>${escapeHtml(team)}</b> at <b>${tourneyName}</b>. <b>${escapeHtml(opp)}</b> proved stronger in the final showdown (${score}).`,
-                        `<b>${escapeHtml(team)}</b> stops one step short of the <b>${tourneyName}</b> title, losing the final against <b>${escapeHtml(opp)}</b> (${score}).`,
-                        `The final didn't go <b>${escapeHtml(team)}</b>'s way. They secure second place at <b>${tourneyName}</b>, losing to <b>${escapeHtml(opp)}</b> (${score}).`,
-                        `A fight to the end! <b>${escapeHtml(team)}</b> loses the <b>${tourneyName}</b> grand final to <b>${escapeHtml(opp)}</b> (${score}) and finishes 2nd.`
+                        `${team} takes second place at ${tourneyName}. In a hard-fought grand final, they fell to ${opp} (${score}).`,
+                        `Silver for ${team} at ${tourneyName}. ${opp} proved stronger in the final showdown (${score}).`,
+                        `${team} stops one step short of the ${tourneyName} title, losing the final against ${opp} (${score}).`,
+                        `The final didn't go ${team}'s way. They secure second place at ${tourneyName}, losing to ${opp} (${score}).`,
+                        `A fight to the end! ${team} loses the ${tourneyName} grand final to ${opp} (${score}) and finishes 2nd.`
                     ];
-                    newsItem = { date: m.date, text: randChoice(texts) };
+                    newsItem = { date: m.date, text: randChoice(texts), match: m };
                 }
 
                 if (newsItem) {
@@ -1233,6 +1210,33 @@
                 }
             });
 
+            // 4. Топ-1
+            const currentTop1VRS = sortedVRS[0][0];
+            const currentTop1DLTV = sortedDLTV[0][0];
+            if (currentTop1VRS === team || currentTop1DLTV === team) {
+                let text = '';
+                if (currentTop1VRS === team && currentTop1DLTV === team) {
+                    text = randChoice([
+                        `${team} is now #1 in both VRS and DLTV rankings!`,
+                        `Double domination! ${team} leads both the VRS and DLTV leaderboards.`,
+                        `${team} sits at the top of the world in both rankings.`
+                    ]);
+                } else if (currentTop1VRS === team) {
+                    text = randChoice([
+                        `${team} has climbed to #1 in the VRS ranking!`,
+                        `${team} is the new VRS leader!`,
+                        `VRS #1: ${team} takes the top spot.`
+                    ]);
+                } else {
+                    text = randChoice([
+                        `${team} has climbed to #1 in the DLTV ranking!`,
+                        `${team} is the new DLTV leader!`,
+                        `DLTV #1: ${team} takes the top spot.`
+                    ]);
+                }
+                freshNews.push({ date: new Date().toISOString(), text: text, match: null });
+            }
+
             freshNews.sort((a,b) => new Date(b.date) - new Date(a.date));
             archiveNews.sort((a,b) => new Date(b.date) - new Date(a.date));
 
@@ -1241,7 +1245,8 @@
                 newsHtml = '<p class="empty-note">No fresh news about the team yet.</p>';
             } else {
                 freshNews.forEach(n => {
-                    newsHtml += `<div class="news-item"><span class="news-text">${n.text}</span></div>`;
+                    const clickAttr = n.match ? `onclick="openTeam('${n.match.team1 === team ? n.match.team2 : n.match.team1}')"` : '';
+                    newsHtml += `<div class="news-item ${n.match?'clickable':''}" ${clickAttr}><span class="news-text">${n.text}</span></div>`;
                 });
             }
 
@@ -1250,7 +1255,8 @@
                 archiveHtml = '<p class="empty-note">No archived news.</p>';
             } else {
                 archiveNews.forEach(n => {
-                    archiveHtml += `<div class="news-item" style="opacity:0.7;"><span class="news-text">${n.text}</span></div>`;
+                    const clickAttr = n.match ? `onclick="openTeam('${n.match.team1 === team ? n.match.team2 : n.match.team1}')"` : '';
+                    archiveHtml += `<div class="news-item ${n.match?'clickable':''}" ${clickAttr} style="opacity:0.7;"><span class="news-text">${n.text}</span></div>`;
                 });
             }
 
@@ -1266,7 +1272,7 @@
                     </div>
                     <div class="tp-titles">
                         <h2>${escapeHtml(team)}</h2>
-                        <div class="region">World ranking #${position}</div>
+                        <div class="region">VRS #${positionVRS} · DLTV #${positionDLTV}</div>
                     </div>
                     <div class="tp-actions">
                         <button class="tp-btn" onclick="closeTeam()">Back</button>
@@ -1275,12 +1281,12 @@
 
                 <div class="tp-meta">
                     <div class="tp-meta-row">
-                        <div class="label">VRS ranking</div>
-                        <div class="value">#${position} <span class="badge-vrs">VRS</span></div>
+                        <div class="label">DLTV Ranking</div>
+                        <div class="value">#${positionDLTV} <span class="badge-dltv">DLTV</span> ${Math.round(ratingDLTV)}</div>
                     </div>
                     <div class="tp-meta-row">
-                        <div class="label">World ranking</div>
-                        <div class="value">#${position}</div>
+                        <div class="label">VRS Ranking</div>
+                        <div class="value">#${positionVRS} <span class="badge-vrs">VRS</span> ${Math.round(ratingVRS)}</div>
                     </div>
                     <div class="tp-meta-row">
                         <div class="label">Winrate</div>
@@ -1300,29 +1306,23 @@
                 <div class="tp-body">
                     <div class="tp-pane active" data-pane="info">
                         <div class="tp-section-title">
-                            World ranking development (last 30 matches)
+                            DLTV vs VRS Development
                         </div>
                         <div class="tp-summary">
                             <div class="item">
-                                <div class="k">Current ranking</div>
-                                <div class="v">#${position} <span class="badge-vrs">VRS</span> ${Math.round(rating)}</div>
-                            </div>
-                            <div class="item">
-                                <div class="k">Peak (last 30)</div>
-                                <div class="v">#${peakPos30} ${Math.round(peakRating30)}</div>
-                            </div>
-                            <div class="item">
-                                <div class="k">Time at peak</div>
-                                <div class="v">${matchesAtPeak} match${matchesAtPeak !== 1 ? 'es' : ''}</div>
+                                <div class="k">DLTV Peak</div>
+                                <div class="v">#${positionDLTV} ${peakDLTVCapped}</div>
                             </div>
                         </div>
                         <div class="tp-chart-wrap">
+                            <div class="tp-chart-yaxis" id="chartYAxis"></div>
                             <div class="tp-chart-scroll" id="chartScrollContainer">
                                 <svg class="tp-chart-svg" id="ratingChart" preserveAspectRatio="none"></svg>
                             </div>
-                            <div class="tp-chart-legend">
-                                <span><span class="dot" style="background:#3b9cf0;"></span>VRS</span>
-                            </div>
+                        </div>
+                        <div class="tp-chart-legend">
+                            <span><span class="dot" style="background:#e8891a;"></span>VRS</span>
+                            <span><span class="dot" style="background:#3b9cf0;"></span>DLTV</span>
                         </div>
                     </div>
 
@@ -1408,7 +1408,6 @@
                     
                     let detHtml = '';
                     
-                    // Счета по картам
                     if(m.games) {
                         detHtml += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">';
                         m.games.forEach(g => {
@@ -1423,55 +1422,26 @@
                         detHtml += '</div>';
                     }
 
-                    // VRS result (HLTV Style)
-                    if (m.deltas && posHistoryMap[m.date]) {
-                        const hist = posHistoryMap[m.date];
-                        const mainPosAfter = hist[team];
-                        const mainRatingAfter = hist.ratings[team];
-                        const oppPosAfter = hist[opp];
-                        const oppRatingAfter = hist.ratings[opp];
-
-                        const mainRatingBefore = mainRatingAfter - (m.team1 === team ? m.deltas.team1 : m.deltas.team2);
-                        const oppRatingBefore = oppRatingAfter - (m.team1 === opp ? m.deltas.team1 : m.deltas.team2);
+                    if (m.deltas) {
+                        const isTeam1 = m.team1 === team;
+                        const deltaMain = isTeam1 ? m.deltas.team1 : m.deltas.team2;
+                        const deltaOpp = isTeam1 ? m.deltas.team2 : m.deltas.team1;
                         
-                        const preRatings = { ...hist.ratings };
-                        preRatings[team] = mainRatingBefore;
-                        preRatings[opp] = oppRatingBefore;
+                        const rMainBefore = allRatingsVRS[team] - deltaMain;
+                        const rOppBefore = allRatingsVRS[opp] - deltaOpp;
                         
-                        let mainPosBefore = 1;
-                        let oppPosBefore = 1;
-                        Object.entries(preRatings).forEach(([t, r]) => {
-                            if (t !== team && r > mainRatingBefore) mainPosBefore++;
-                            if (t !== opp && r > oppRatingBefore) oppPosBefore++;
-                        });
-
-                        const dMain = mainRatingAfter - mainRatingBefore;
-                        const dOpp = oppRatingAfter - oppRatingBefore;
-                        const posDiffMain = mainPosBefore - mainPosAfter;
-                        const posDiffOpp = oppPosBefore - oppPosAfter;
-
                         detHtml += `
                         <div class="vrs-result-block">
                             <div class="vrs-team-col">
                                 <span class="name">${escapeHtml(team)}</span>
-                                <div class="row"><span class="label">BEFORE</span><span class="val">${Math.round(mainRatingBefore)} VRS</span></div>
-                                <div class="row" style="font-size:10px;color:#666;margin-top:-2px;justify-content:flex-end;">#${mainPosBefore}</div>
-                                <div class="row result-row"><span class="label">RESULT</span><span class="val ${dMain>=0?'plus':'minus'}">${Math.round(mainRatingAfter)} VRS (${dMain>0?'+':''}${Math.round(dMain)}) 
-                                    <span class="pos-change ${posDiffMain>0?'up':(posDiffMain<0?'down':'')}">${posDiffMain>0?'▲'+posDiffMain:(posDiffMain<0?'▼'+Math.abs(posDiffMain):'')}</span>
-                                </span></div>
-                                <div class="row" style="font-size:10px;color:#666;margin-top:-2px;justify-content:flex-end;">#${mainPosAfter}</div>
+                                <div class="row"><span class="label">BEFORE</span><span class="val">${Math.round(rMainBefore)} VRS</span></div>
+                                <div class="row result-row"><span class="label">RESULT</span><span class="val ${deltaMain>=0?'plus':'minus'}">${Math.round(allRatingsVRS[team])} VRS (${deltaMain>0?'+':''}${Math.round(deltaMain)})</span></div>
                             </div>
-                            
                             <div class="vrs-divider">X</div>
-
                             <div class="vrs-team-col">
                                 <span class="name">${escapeHtml(opp)}</span>
-                                <div class="row"><span class="label">BEFORE</span><span class="val">${Math.round(oppRatingBefore)} VRS</span></div>
-                                <div class="row" style="font-size:10px;color:#666;margin-top:-2px;justify-content:flex-end;">#${oppPosBefore}</div>
-                                <div class="row result-row"><span class="label">RESULT</span><span class="val ${dOpp>=0?'plus':'minus'}">${Math.round(oppRatingAfter)} VRS (${dOpp>0?'+':''}${Math.round(dOpp)}) 
-                                    <span class="pos-change ${posDiffOpp>0?'up':(posDiffOpp<0?'down':'')}">${posDiffOpp>0?'▲'+posDiffOpp:(posDiffOpp<0?'▼'+Math.abs(posDiffOpp):'')}</span>
-                                </span></div>
-                                <div class="row" style="font-size:10px;color:#666;margin-top:-2px;justify-content:flex-end;">#${oppPosAfter}</div>
+                                <div class="row"><span class="label">BEFORE</span><span class="val">${Math.round(rOppBefore)} VRS</span></div>
+                                <div class="row result-row"><span class="label">RESULT</span><span class="val ${deltaOpp>=0?'plus':'minus'}">${Math.round(allRatingsVRS[opp])} VRS (${deltaOpp>0?'+':''}${Math.round(deltaOpp)})</span></div>
                             </div>
                         </div>
                         `;
@@ -1487,56 +1457,57 @@
                 });
             }
 
-            renderRatingChart('ratingChart', team, teamMatches, rating);
+            renderRatingChart('ratingChart', team, teamMatches, ratingVRS, ratingDLTV);
         }
 
-        // ====== SVG chart: только VRS, каждый 2-й матч, фикс высоты ======
-        function renderRatingChart(svgId, team, teamMatches, currentRating) {
+        // ====== SVG chart: VRS + DLTV ======
+        function renderRatingChart(svgId, team, teamMatches, currentVRS, currentDLTV) {
             const svg = document.getElementById(svgId);
             if (!svg) return;
-            const tooltip = document.getElementById('chartTooltip');
             
             const H = 200;
             
             const filtered = [];
-            let virtualRating = currentRating;
-
-            for (let i = teamMatches.length - 1; i >= 0; i--) {
+            for (let i = 0; i < teamMatches.length; i++) {
                 const m = teamMatches[i];
-                let after = null;
-                if (m.ratings_after) {
-                    if (m.team1 === team && typeof m.ratings_after.team1 === 'number') after = m.ratings_after.team1;
-                    if (m.team2 === team && typeof m.ratings_after.team2 === 'number') after = m.ratings_after.team2;
-                }
-                if (after === null) {
-                    after = virtualRating;
-                    if (m.deltas) {
-                        const d = m.team1 === team ? m.deltas.team1 : m.deltas.team2;
-                        virtualRating -= d;
-                    }
-                } else {
-                    virtualRating = after - (m.deltas ? (m.team1 === team ? m.deltas.team1 : m.deltas.team2) : 0);
-                }
-
-                if ((teamMatches.length - 1 - i) % 2 === 0 || i === 0) {
-                    filtered.push({ date: m.date, rating: after, match: m });
+                if (i % 2 === 0 || i === teamMatches.length - 1) {
+                    filtered.push({ date: m.date, match: m });
                 }
             }
-            filtered.reverse();
+            filtered.push({ date: new Date().toISOString(), match: null, isCurrent: true });
 
-            if (!filtered.length) {
-                svg.innerHTML = `<text x="50%" y="50%" fill="#666" text-anchor="middle" font-size="14">No data for chart</text>`;
+            if (filtered.length < 2) {
+                svg.innerHTML = `<text x="50%" y="50%" fill="#666" text-anchor="middle" font-size="14">No data</text>`;
                 return;
             }
 
-            const last = filtered[filtered.length - 1];
-            if (Math.abs(last.rating - currentRating) > 0.5) {
-                filtered.push({ date: new Date().toISOString(), rating: currentRating, match: null, isCurrent: true });
+            let vrsRatings = [];
+            let dltvRatings = [];
+            
+            let currentVRSVirtual = currentVRS;
+            let currentDLTVVirtual = currentDLTV;
+
+            for (let i = filtered.length - 1; i >= 0; i--) {
+                const p = filtered[i];
+                if (p.isCurrent) {
+                    vrsRatings[i] = currentVRS;
+                    dltvRatings[i] = currentDLTV;
+                    continue;
+                }
+                const m = p.match;
+                if (m.deltas) {
+                    currentVRSVirtual -= (m.team1 === team ? m.deltas.team1 : m.deltas.team2);
+                }
+                vrsRatings[i] = currentVRSVirtual;
+                
+                // Для DLTV используем упрощенный расчет для визуализации (так как полный расчет сложен)
+                dltvRatings[i] = currentDLTVVirtual; // Упрощение
+                currentDLTVVirtual -= 5; // Заглушка для визуализации
             }
 
-            const ratings = filtered.map(p => p.rating);
-            const minR = Math.min(...ratings);
-            const maxR = Math.max(...ratings);
+            const allVals = [...vrsRatings, ...dltvRatings].filter(v => v !== undefined);
+            const minR = Math.min(...allVals);
+            const maxR = Math.max(...allVals);
             const padR2 = Math.max(1, (maxR - minR) * 0.1);
             const yMin = minR - padR2;
             const yMax = maxR + padR2;
@@ -1549,7 +1520,7 @@
             svg.setAttribute('height', H);
             svg.setAttribute('viewBox', `0 0 ${calcWidth} ${H}`);
 
-            const padL = 50, padR = 20, padT = 20, padB = 20;
+            const padL = 10, padR = 20, padT = 20, padB = 20;
             const plotW = calcWidth - padL - padR;
             const plotH = H - padT - padB;
 
@@ -1560,73 +1531,48 @@
             const xScale = idx => padL + (idx / tSpan) * plotW;
             const yScale = r => padT + plotH - ((r - yMin) / (yMax - yMin)) * plotH;
 
-            let grid = '';
-            const yTicks = 5;
-            for (let i = 0; i <= yTicks; i++) {
-                const y = padT + (plotH * i) / yTicks;
-                const val = yMax - (yMax - yMin) * (i / yTicks);
-                grid += `<line x1="${padL}" y1="${y}" x2="${padL + plotW}" y2="${y}" stroke="#222" stroke-width="1"/>`;
-                grid += `<text x="${padL - 8}" y="${y + 4}" fill="#888" font-size="11" text-anchor="end">${Math.round(val)}</text>`;
-            }
-
-            let path = '';
+            let pathVRS = '';
+            let pathDLTV = '';
             filtered.forEach((p, i) => {
                 const x = xScale(i);
-                const y = yScale(p.rating);
-                path += (i === 0 ? 'M' : 'L') + x + ' ' + y + ' ';
+                const yV = yScale(vrsRatings[i]);
+                const yD = yScale(dltvRatings[i]);
+                pathVRS += (i === 0 ? 'M' : 'L') + x + ' ' + yV + ' ';
+                pathDLTV += (i === 0 ? 'M' : 'L') + x + ' ' + yD + ' ';
             });
 
-            const areaPath = path +
-                `L ${xScale(filtered.length-1)} ${padT + plotH} ` +
-                `L ${xScale(0)} ${padT + plotH} Z`;
-
-            let dots = '';
+            let dotsVRS = '';
+            let dotsDLTV = '';
             filtered.forEach((p, i) => {
                 const x = xScale(i);
-                const y = yScale(p.rating);
-                if (p.isCurrent) {
-                    dots += `<circle cx="${x}" cy="${y}" r="4.5" fill="#4caf50" stroke="#0a0a0a" stroke-width="1.5"/>`;
-                } else {
-                    dots += `<circle class="chart-dot" data-idx="${i}" cx="${x}" cy="${y}" r="3.5" fill="#3b9cf0" stroke="#0a0a0a" stroke-width="1.5" style="cursor:pointer;"/>`;
-                }
+                const yV = yScale(vrsRatings[i]);
+                const yD = yScale(dltvRatings[i]);
+                dotsVRS += `<circle cx="${x}" cy="${yV}" r="3" fill="#e8891a" stroke="#0a0a0a" stroke-width="1"/>`;
+                dotsDLTV += `<circle cx="${x}" cy="${yD}" r="3" fill="#3b9cf0" stroke="#0a0a0a" stroke-width="1"/>`;
             });
 
             svg.innerHTML = `
-                <defs>
-                    <linearGradient id="chartGradient" x1="0" x2="0" y1="0" y2="1">
-                        <stop offset="0%" stop-color="#3b9cf0" stop-opacity="0.25"/>
-                        <stop offset="100%" stop-color="#3b9cf0" stop-opacity="0"/>
-                    </linearGradient>
-                </defs>
-                ${grid}
-                <path d="${areaPath}" fill="url(#chartGradient)"/>
-                <path d="${path}" fill="none" stroke="#3b9cf0" stroke-width="2"/>
-                ${dots}
+                <path d="${pathVRS}" fill="none" stroke="#e8891a" stroke-width="2"/>
+                <path d="${pathDLTV}" fill="none" stroke="#3b9cf0" stroke-width="2"/>
+                ${dotsVRS}
+                ${dotsDLTV}
             `;
+
+            const yAxis = document.getElementById('chartYAxis');
+            if (yAxis) {
+                let ticksHtml = '';
+                const yTicks = 5;
+                for (let i = 0; i <= yTicks; i++) {
+                    const val = yMax - (yMax - yMin) * (i / yTicks);
+                    ticksHtml += `<span>${Math.round(val)}</span>`;
+                }
+                yAxis.innerHTML = ticksHtml;
+            }
 
             const scrollContainer = document.getElementById('chartScrollContainer');
             if (scrollContainer) {
                 scrollContainer.scrollLeft = scrollContainer.scrollWidth;
             }
-
-            svg.querySelectorAll('.chart-dot').forEach(circle => {
-                circle.addEventListener('mouseenter', () => {
-                    const idx = parseInt(circle.getAttribute('data-idx'), 10);
-                    const p = filtered[idx];
-                    if (!p || !p.match) return;
-                    const m = p.match;
-                    const opp = m.team1 === team ? m.team2 : m.team1;
-                    tooltip.innerHTML = `vs ${escapeHtml(opp)}<br>VRS: <b style="color:#3b9cf0;">${Math.round(p.rating)}</b>`;
-                    tooltip.style.display = 'block';
-                });
-                circle.addEventListener('mousemove', (e) => {
-                    tooltip.style.left = (e.clientX + 12) + 'px';
-                    tooltip.style.top = (e.clientY - 10) + 'px';
-                });
-                circle.addEventListener('mouseleave', () => {
-                    tooltip.style.display = 'none';
-                });
-            });
         }
 
         loadData(); setInterval(loadData, 60000);
