@@ -122,11 +122,6 @@
         .rating-switch button:hover:not(.active) {
             background: #2a2a2a; color: #ccc;
         }
-        
-        .btn-reset {
-            background: #8b2c2c; color: #fff; border-color: #a83232; margin-left: 15px;
-        }
-        .btn-reset:hover { background: #a83232 !important; }
 
         /* ============================================================
            TEAM PROFILE VIEW
@@ -401,7 +396,6 @@
         <div class="rating-switch">
             <button id="btnDltv" class="active" onclick="switchRating('dltv')">DLTV Ranking</button>
             <button id="btnVrs" onclick="switchRating('vrs')">VRS Ranking</button>
-            <button class="btn-reset" onclick="resetTournament()">New Tournament</button>
         </div>
 
         <div class="container">
@@ -477,7 +471,9 @@
         let allRatingsVRS = {}, allRatingsDLTV = {}, allHistory = [], championsData = { TI: {}, "D'or TI": {} };
         let currentTeamTab = 'info';
         let currentTeamName = '';
-        let dltv_previous_snapshot = null; // DLTV snapshot from localStorage or file
+        
+        let previousVRS = null;
+        let previousDLTV = null;
 
         // ====== View switching ======
         function switchRating(type) {
@@ -496,7 +492,7 @@
                 pointsHeader.textContent = 'DLTV pts';
                 ratingPanelTitle.textContent = 'DLTV Ranking';
                 vrsLegend.style.display = 'none';
-                renderRanking(allRatingsDLTV, getPreviousSnapshot('dltv'));
+                renderRanking(allRatingsDLTV, previousDLTV);
             } else {
                 btnVrs.classList.add('active');
                 btnDltv.classList.remove('active');
@@ -504,7 +500,7 @@
                 pointsHeader.textContent = 'VRS';
                 ratingPanelTitle.textContent = 'VRS Ranking';
                 vrsLegend.style.display = 'flex';
-                renderRanking(allRatingsVRS, getPreviousSnapshot('vrs'));
+                renderRanking(allRatingsVRS, previousVRS);
             }
             document.title = mainTitle.textContent;
         }
@@ -551,19 +547,6 @@
         window.closeTeam = closeTeam;
         window.switchTeamTab = switchTeamTab;
         window.switchRating = switchRating;
-
-        // ====== RESET TOURNAMENT ======
-        function resetTournament() {
-            if (confirm('Are you sure you want to start a new tournament? This will reset all triangles (Chg) to zero.')) {
-                // Сохраняем текущие рейтинги DLTV и VRS в localStorage как "предыдущие"
-                localStorage.setItem('dltv_previous_snapshot', JSON.stringify(allRatingsDLTV));
-                localStorage.setItem('vrs_previous_snapshot', JSON.stringify(allRatingsVRS));
-                // Перерисовываем
-                switchRating(currentRatingType);
-                alert('Tournament reset! Triangles are now cleared.');
-            }
-        }
-        window.resetTournament = resetTournament;
 
         // ====== Helpers ======
         function teamWithLogo(team, color) {
@@ -662,8 +645,6 @@
 
                 if (baseScores[m.team1] !== undefined) baseScores[m.team1] += d1;
                 if (baseScores[m.team2] !== undefined) baseScores[m.team2] += d2;
-
-                matchDeltas.push({ date: m.date, team1: m.team1, team2: m.team2, d1: d1, d2: d2 });
             });
 
             let maxScore = -Infinity;
@@ -684,16 +665,7 @@
                 finalDLTV[t] = Math.max(0, Math.round(baseScores[t] * scale));
             });
 
-            return { ratings: finalDLTV, matchDeltas };
-        }
-
-        function getPreviousSnapshot(type) {
-            const key = type + '_previous_snapshot';
-            const stored = localStorage.getItem(key);
-            if (stored) {
-                try { return JSON.parse(stored); } catch(e) { return null; }
-            }
-            return null;
+            return { ratings: finalDLTV };
         }
 
         // ====== Data loading ======
@@ -714,18 +686,17 @@
                     if (c.ok) championsData = await c.json();
                 } catch {}
 
-                // Загружаем DLTV snapshot из файла, если нет в localStorage
+                try {
+                    const vp = await fetch('vrs_previous.json');
+                    if (vp.ok) previousVRS = await vp.json();
+                } catch {}
+                
                 try {
                     const dp = await fetch('dltv_previous.json');
-                    if (dp.ok) {
-                        const dpData = await dp.json();
-                        if (!localStorage.getItem('dltv_previous_snapshot')) {
-                            localStorage.setItem('dltv_previous_snapshot', JSON.stringify(dpData));
-                        }
-                    }
+                    if (dp.ok) previousDLTV = await dp.json();
                 } catch {}
 
-                renderRanking(currentRatingType === 'dltv' ? allRatingsDLTV : allRatingsVRS, getPreviousSnapshot(currentRatingType));
+                renderRanking(currentRatingType === 'dltv' ? allRatingsDLTV : allRatingsVRS, currentRatingType === 'dltv' ? previousDLTV : previousVRS);
                 renderHistory(allHistory);
                 populateTeams();
                 renderRecords();
@@ -770,18 +741,25 @@
 
         function renderRanking(ratings, previous) {
             const sorted = Object.entries(ratings).sort((a,b) => b[1]-a[1]);
-            let prevPos = previous || {};
+            let prevPos = {};
+            if (previous) {
+                const prevSorted = Object.entries(previous).sort((a,b) => b[1]-a[1]);
+                prevSorted.forEach(([team, _], idx) => prevPos[team] = idx+1);
+            }
+            
             const tbody = document.querySelector('#rankingTable tbody');
             tbody.innerHTML = '';
             sorted.forEach(([team, pts], idx) => {
                 const pos = idx+1;
-                const old = prevPos[team] || pos;
-                const diff = old - pos;
-                
                 let ch = '';
-                if(diff > 0) ch = `<span class="change-up">▲${diff}</span>`;
-                else if(diff < 0) ch = `<span class="change-down">▼${Math.abs(diff)}</span>`;
-                else ch = '<span class="change-same">—</span>';
+                if (previous && prevPos[team]) {
+                    const diff = prevPos[team] - pos;
+                    if(diff > 0) ch = `<span class="change-up">▲${diff}</span>`;
+                    else if(diff < 0) ch = `<span class="change-down">▼${Math.abs(diff)}</span>`;
+                    else ch = '<span class="change-same">—</span>';
+                } else {
+                    ch = '<span class="change-same">—</span>';
+                }
 
                 const row = document.createElement('tr');
                 if (currentRatingType === 'vrs') {
