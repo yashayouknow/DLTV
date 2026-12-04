@@ -584,7 +584,6 @@
             Object.keys(allRatingsVRS).forEach(t => baseScores[t] = DLTV_CONFIG.baseStart);
             
             let sortedMatches = [...allHistory].sort((a,b) => new Date(a.date) - new Date(b.date));
-            let matchDeltas = [];
             
             let winStreaks = {};
             let lossStreaks = {};
