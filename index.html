@@ -595,11 +595,12 @@
         // ====== DLTV Calculation ======
         function calcDLTV() {
             let baseScores = {};
-            Object.keys(allRatingsVRS).forEach(t => baseScores[t] = DLTV_CONFIG.baseStart);
+            Object.keys(allRatingsVRS).forEach(t => { 
+                if (t !== 'dltv') baseScores[t] = DLTV_CONFIG.baseStart; 
+            });
             
             let sortedMatches = [...allHistory].sort((a,b) => new Date(a.date) - new Date(b.date));
             
-            // Отслеживаем стрики для бонусов
             let winStreaks = {};
             let lossStreaks = {};
 
@@ -628,11 +629,10 @@
                 let d1 = k * (actual1 - exp1) * mult * boMod;
                 let d2 = k * (actual2 - exp2) * mult * boMod;
 
-                // Бонус за винстрик / прерывание лузстрика
                 if (m.winner === 1) {
                     let streak = (winStreaks[m.team1] || 0) + 1;
-                    if (streak >= 2) d1 *= (1 + (streak - 1) * 0.1); // +10% за каждую победу в серии
-                    if ((lossStreaks[m.team1] || 0) >= 2) d1 *= 1.15; // прервал лузстрик — бонус
+                    if (streak >= 2) d1 *= (1 + (streak - 1) * 0.1);
+                    if ((lossStreaks[m.team1] || 0) >= 2) d1 *= 1.15;
                     winStreaks[m.team1] = streak;
                     lossStreaks[m.team1] = 0;
                 } else if (m.winner === 2) {
@@ -687,13 +687,27 @@
         async function loadData() {
             try {
                 const r = await fetch('vrs_ratings.json');
-                allRatingsVRS = await r.json();
+                const data = await r.json();
                 
+                allRatingsVRS = {};
+                allRatingsDLTV = {};
+                
+                for (const [key, val] of Object.entries(data)) {
+                    if (key === 'dltv') {
+                        allRatingsDLTV = val; // Берем готовые DLTV очки
+                    } else {
+                        allRatingsVRS[key] = val;
+                    }
+                }
+
+                // Если dltv нет в файле (старый JSON), считаем сами
+                if (Object.keys(allRatingsDLTV).length === 0) {
+                    const dltvResult = calcDLTV();
+                    allRatingsDLTV = dltvResult.ratings;
+                }
+
                 const h = await fetch('match_history.json');
                 allHistory = await h.json();
-
-                const dltvResult = calcDLTV();
-                allRatingsDLTV = dltvResult.ratings;
 
                 try {
                     const c = await fetch('champions.json');
@@ -748,6 +762,7 @@
             const tbody = document.querySelector('#rankingTable tbody');
             tbody.innerHTML = '';
             sorted.forEach(([team, pts], idx) => {
+                if (team === 'dltv') return; // Фильтр на всякий случай
                 const pos = idx+1;
                 const row = document.createElement('tr');
                 if (currentRatingType === 'vrs') {
@@ -886,6 +901,7 @@
             const bestLossStreaks = [];
 
             teams.forEach(team => {
+                if (team === 'dltv') return;
                 const matches = allHistory.filter(m => m.team1===team || m.team2===team).sort((a,b) => new Date(a.date) - new Date(b.date));
 
                 let curWin = 0, curLoss = 0;
@@ -987,7 +1003,6 @@
             const tiList = Object.entries(ti).sort((a,b) => b[1] - a[1]);
             const dorList = Object.entries(dor).sort((a,b) => b[1] - a[1]);
 
-            // Platinum: TI = 1pt, D'or TI = 2pt
             const platinum = tiList.map(([team, tiCount]) => {
                 const dorCount = dor[team] || 0;
                 return { team, points: (tiCount * 1) + (dorCount * 2), tiCount, dorCount };
