@@ -456,12 +456,32 @@
     <div class="chart-tooltip" id="chartTooltip"></div>
 
     <script>
-        // ====== DLTV CONFIG (для графика, чтобы знать множители) ======
+        // ====== DLTV CONFIG ======
         const DLTV_CONFIG = {
-            multipliers: { dorTI: 2.5, ti: 1.5, quals: 0.75, regular: 1.0 },
-            scoreBonus: { '2-0': 1.25, '3-0': 1.25, '3-1': 1.12, '2-1': 1.00, '3-2': 1.00 },
-            scorePenalty: { '1-2': 0.80, '2-3': 0.80 },
+            maxPoints: 1000, // Сократили до 1000
+            baseStart: 1000,
+            multipliers: {
+                dorTI: 2.5,
+                ti: 1.5,
+                quals: 0.75,
+                regular: 1.0
+            },
+            scoreBonus: {
+                '2-0': 1.25,
+                '3-0': 1.25,
+                '3-1': 1.12,
+                '2-1': 1.00,
+                '3-2': 1.00
+            },
+            scorePenalty: {
+                '1-2': 0.80,
+                '2-3': 0.80
+            },
             bo1Weight: 0.7,
+            decay: {
+                dorTI: 0.85,
+                ti: 0.65
+            }
         };
 
         let currentRatingType = 'dltv';
@@ -575,19 +595,105 @@
         }
         function randChoice(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
+        // ====== DLTV Calculation ======
+        function calcDLTV() {
+            let baseScores = {};
+            Object.keys(allRatingsVRS).forEach(t => baseScores[t] = DLTV_CONFIG.baseStart);
+            
+            let sortedMatches = [...allHistory].sort((a,b) => new Date(a.date) - new Date(b.date));
+            
+            let winStreaks = {};
+            let lossStreaks = {};
+
+            sortedMatches.forEach(m => {
+                let mult = DLTV_CONFIG.multipliers.regular;
+                if (m.stage && m.stage.includes("D'or TI")) mult = DLTV_CONFIG.multipliers.dorTI;
+                else if (m.stage && m.stage.includes('TI')) mult = DLTV_CONFIG.multipliers.ti;
+                else if (m.stage && (m.stage.includes('квал') || m.stage.includes('CQ'))) mult = DLTV_CONFIG.multipliers.quals;
+
+                let actual1 = (m.winner === 1) ? 1 : (m.winner === 0 ? 0.5 : 0);
+                let actual2 = 1 - actual1;
+                
+                let eloDiff = (allRatingsVRS[m.team2] || 1000) - (allRatingsVRS[m.team1] || 1000);
+                let exp1 = 1 / (1 + Math.pow(10, -eloDiff / 400));
+                let exp2 = 1 - exp1;
+
+                let k = 32;
+                let boMod = (m.format === 'BO1') ? DLTV_CONFIG.bo1Weight : 1.0;
+                
+                let winMod = 1.0;
+                if (m.score && DLTV_CONFIG.scoreBonus[m.score]) winMod = DLTV_CONFIG.scoreBonus[m.score];
+                
+                let loseMod = 1.0;
+                if (m.score && DLTV_CONFIG.scorePenalty[m.score]) loseMod = DLTV_CONFIG.scorePenalty[m.score];
+
+                let d1 = k * (actual1 - exp1) * mult * boMod;
+                let d2 = k * (actual2 - exp2) * mult * boMod;
+
+                if (m.winner === 1) {
+                    let streak = (winStreaks[m.team1] || 0) + 1;
+                    if (streak >= 2) d1 *= (1 + (streak - 1) * 0.1);
+                    if ((lossStreaks[m.team1] || 0) >= 2) d1 *= 1.15;
+                    winStreaks[m.team1] = streak;
+                    lossStreaks[m.team1] = 0;
+                } else if (m.winner === 2) {
+                    let streak = (winStreaks[m.team2] || 0) + 1;
+                    if (streak >= 2) d2 *= (1 + (streak - 1) * 0.1);
+                    if ((lossStreaks[m.team2] || 0) >= 2) d2 *= 1.15;
+                    winStreaks[m.team2] = streak;
+                    lossStreaks[m.team2] = 0;
+                }
+
+                if (m.winner === 1) { d1 *= winMod; d2 *= loseMod; }
+                else if (m.winner === 2) { d2 *= winMod; d1 *= loseMod; }
+
+                if (m.winner === 1) {
+                    winStreaks[m.team1] = (winStreaks[m.team1] || 0) + 1;
+                    lossStreaks[m.team1] = 0;
+                    winStreaks[m.team2] = 0;
+                    lossStreaks[m.team2] = (lossStreaks[m.team2] || 0) + 1;
+                } else if (m.winner === 2) {
+                    winStreaks[m.team2] = (winStreaks[m.team2] || 0) + 1;
+                    lossStreaks[m.team2] = 0;
+                    winStreaks[m.team1] = 0;
+                    lossStreaks[m.team1] = (lossStreaks[m.team1] || 0) + 1;
+                }
+
+                if (baseScores[m.team1] !== undefined) baseScores[m.team1] += d1;
+                if (baseScores[m.team2] !== undefined) baseScores[m.team2] += d2;
+            });
+
+            let maxScore = -Infinity;
+            Object.values(baseScores).forEach(s => { if (s > maxScore) maxScore = s; });
+            
+            let minScore = Infinity;
+            Object.values(baseScores).forEach(s => { if (s < minScore) minScore = s; });
+            if (minScore < 0) {
+                const shift = -minScore;
+                Object.keys(baseScores).forEach(t => baseScores[t] += shift);
+                maxScore = -Infinity;
+                Object.values(baseScores).forEach(s => { if (s > maxScore) maxScore = s; });
+            }
+
+            let scale = DLTV_CONFIG.maxPoints / maxScore;
+            let finalDLTV = {};
+            Object.keys(baseScores).forEach(t => {
+                finalDLTV[t] = Math.max(0, Math.round(baseScores[t] * scale));
+            });
+
+            return { ratings: finalDLTV };
+        }
+
         // ====== Data loading ======
         async function loadData() {
             try {
                 const r = await fetch('vrs_ratings.json');
                 const data = await r.json();
                 
-                // Выделяем VRS и DLTV из одного файла
+                // Восстанавливаем allRatingsVRS, игнорируя ключ 'dltv'
                 allRatingsVRS = {};
-                allRatingsDLTV = {};
                 for (const [key, val] of Object.entries(data)) {
-                    if (key === 'dltv') {
-                        allRatingsDLTV = val;
-                    } else {
+                    if (key !== 'dltv') {
                         allRatingsVRS[key] = val;
                     }
                 }
@@ -595,6 +701,10 @@
                 const h = await fetch('match_history.json');
                 allHistory = await h.json();
                 allHistory.sort((a,b) => new Date(a.date) - new Date(b.date));
+
+                // Пересчитываем DLTV на лету, чтобы все работало
+                const dltvResult = calcDLTV();
+                allRatingsDLTV = dltvResult.ratings;
 
                 try {
                     const c = await fetch('champions.json');
