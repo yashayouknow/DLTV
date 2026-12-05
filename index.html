@@ -576,23 +576,30 @@
         function randChoice(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
         // ====== Data loading ======
-        async function loadData() {
+                async function loadData() {
             try {
                 const r = await fetch('vrs_ratings.json');
                 const data = await r.json();
                 
                 allRatingsVRS = {};
                 for (const [key, val] of Object.entries(data)) {
-                    if (key === 'dltv') {
-                        allRatingsDLTV = val;
-                    } else {
+                    if (key !== 'dltv') {
                         allRatingsVRS[key] = val;
                     }
                 }
 
-                if (Object.keys(allRatingsDLTV).length === 0) {
-                    allRatingsDLTV = { ...allRatingsVRS }; // fallback
-                }
+                const dltvData = data['dltv'] || {};
+                allRatingsDLTV = {};
+                
+                // Берем только те команды, которые есть в актуальном VRS
+                Object.keys(allRatingsVRS).forEach(team => {
+                    if (dltvData[team] !== undefined) {
+                        allRatingsDLTV[team] = dltvData[team];
+                    } else {
+                        // Если вдруг генератор не записал DLTV для этой команды, ставим 0
+                        allRatingsDLTV[team] = 0;
+                    }
+                });
 
                 const h = await fetch('match_history.json');
                 allHistory = await h.json();
