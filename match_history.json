@@ -96735,5 +96735,25 @@
                 "k2": 35
             }
         ]
+    },
+    {
+        "date": "2026-12-06T01:36:26.117355",
+        "team1": "BOOM Esports",
+        "team2": "QUAZAR (Y)",
+        "winner": 1,
+        "score": "1-0",
+        "format": "BO1",
+        "stage": "Пракк (КВ) (x0.21)",
+        "deltas": {
+            "team1": 0,
+            "team2": 0
+        },
+        "games": [
+            {
+                "winner": 1,
+                "k1": 22,
+                "k2": 19
+            }
+        ]
     }
 ]
