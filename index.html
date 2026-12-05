@@ -458,7 +458,7 @@
     <script>
         // ====== DLTV CONFIG ======
         const DLTV_CONFIG = {
-            maxPoints: 1000, // <--- ИЗМЕНЕНО С 3000 НА 1000
+            maxPoints: 1000, // <--- ЛИМИТ 1000
             baseStart: 1000,
             multipliers: {
                 dorTI: 2.5,
@@ -694,13 +694,12 @@
                 
                 for (const [key, val] of Object.entries(data)) {
                     if (key === 'dltv') {
-                        allRatingsDLTV = val; // Берем готовые DLTV очки
+                        allRatingsDLTV = val;
                     } else {
                         allRatingsVRS[key] = val;
                     }
                 }
 
-                // Если dltv нет в файле (старый JSON), считаем сами
                 if (Object.keys(allRatingsDLTV).length === 0) {
                     const dltvResult = calcDLTV();
                     allRatingsDLTV = dltvResult.ratings;
