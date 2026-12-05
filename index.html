@@ -708,6 +708,30 @@
                 const h = await fetch('match_history.json');
                 allHistory = await h.json();
 
+                // ФИЛЬТРАЦИЯ: оставляем только те команды, у которых есть матчи или рейтинг не 1000
+                const activeTeams = new Set();
+                allHistory.forEach(m => {
+                    activeTeams.add(m.team1);
+                    activeTeams.add(m.team2);
+                });
+
+                Object.keys(allRatingsVRS).forEach(team => {
+                    if (team === 'dltv') return;
+                    if (allRatingsVRS[team] !== 1000 && allRatingsVRS[team] !== 1500) {
+                        activeTeams.add(team);
+                    }
+                });
+
+                // Пересобираем списки только с активными командами
+                const filteredVRS = {};
+                const filteredDLTV = {};
+                activeTeams.forEach(team => {
+                    if (allRatingsVRS[team] !== undefined) filteredVRS[team] = allRatingsVRS[team];
+                    if (allRatingsDLTV[team] !== undefined) filteredDLTV[team] = allRatingsDLTV[team];
+                });
+                allRatingsVRS = filteredVRS;
+                allRatingsDLTV = filteredDLTV;
+
                 try {
                     const c = await fetch('champions.json');
                     if (c.ok) championsData = await c.json();
