@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VRS Ranking & Match History</title>
+    <title>DLTV Ranking & Match History</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -15,9 +15,9 @@
             flex-direction: column;
             align-items: center;
         }
-        h1 { color: #FFD700; font-size: 28px; margin-bottom: 5px; }
-        .subtitle { color: #888; font-size: 13px; margin-bottom: 20px; }
-        .container { display: flex; flex-wrap: wrap; gap: 20px; max-width: 1200px; width: 100%; justify-content: center; }
+        h1 { color: #FFD700; font-size: 28px; margin-bottom: 5px; text-align: center; }
+        .subtitle { color: #888; font-size: 13px; margin-bottom: 20px; text-align: center; }
+        .container { display: flex; flex-wrap: wrap; gap: 20px; max-width: 1200px; width: 100%; justify-content: center; align-items: flex-start; }
         .column { display: flex; flex-direction: column; gap: 20px; flex: 1 1 400px; max-width: 600px; }
         .panel { background: #111; border: 1px solid #222; border-radius: 8px; padding: 15px; }
         .panel h2 { color: #FFD700; font-size: 18px; margin-bottom: 15px; }
@@ -41,25 +41,13 @@
 
         .team-cell { display: flex; align-items: center; gap: 8px; }
         .team-logo {
-            width: 24px;
-            height: 24px;
-            object-fit: contain;
-            flex-shrink: 0;
-            border-radius: 3px;
-            background: #1a1a1a;
+            width: 24px; height: 24px; object-fit: contain; flex-shrink: 0;
+            border-radius: 3px; background: #1a1a1a;
         }
         .team-logo-fallback {
-            width: 24px;
-            height: 24px;
-            flex-shrink: 0;
-            border-radius: 3px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 12px;
-            font-weight: bold;
-            color: #000;
-            background: #FFD700;
+            width: 24px; height: 24px; flex-shrink: 0; border-radius: 3px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 12px; font-weight: bold; color: #000; background: #FFD700;
         }
         .team-name { white-space: nowrap; }
 
@@ -84,7 +72,7 @@
         .team-rating-change { display: block; margin-top: 3px; font-size: 12px; }
 
         .updated { color: #666; font-size: 12px; margin-bottom: 10px; text-align: center; }
-        .legend { margin-top: 30px; display: flex; gap: 30px; justify-content: center; align-items: center; color: #888; font-size: 12px; flex-wrap: wrap; }
+        .legend { margin-top: 15px; display: flex; gap: 30px; justify-content: center; align-items: center; color: #888; font-size: 12px; flex-wrap: wrap; }
         .legend-item { display: flex; align-items: center; gap: 8px; }
         .legend-color { width: 20px; height: 20px; border-radius: 3px; }
         .footer { margin-top: 20px; color: #555; font-size: 11px; text-align: center; }
@@ -118,96 +106,588 @@
         .champ-entry { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid #1a1a1a; }
         .champ-team { font-weight: bold; }
         .champ-titles { color: #ccc; }
+
+        /* Rating Switch */
+        .rating-switch {
+            display: flex; gap: 10px; margin-bottom: 20px; justify-content: center;
+        }
+        .rating-switch button {
+            padding: 10px 20px; border-radius: 6px; border: 1px solid #333;
+            background: #1a1a1a; color: #888; cursor: pointer; font-size: 14px; font-weight: 600;
+            transition: all 0.2s;
+        }
+        .rating-switch button.active {
+            background: #FFD700; color: #000; border-color: #FFD700;
+        }
+        .rating-switch button:hover:not(.active) {
+            background: #2a2a2a; color: #ccc;
+        }
+
+        /* ============================================================
+           TEAM PROFILE VIEW
+           ============================================================ */
+        #teamView {
+            display: none;
+            width: 100%;
+            max-width: 1200px;
+            background: #111;
+            border: 1px solid #222;
+            border-radius: 8px;
+            overflow: hidden;
+            color: #e0e0e0;
+        }
+
+        .tp-header {
+            display: flex; align-items: center; gap: 20px;
+            padding: 18px 22px;
+            background: #111;
+            border-bottom: 1px solid #222;
+            flex-wrap: wrap;
+        }
+        .tp-logo {
+            width: 72px; height: 72px;
+            border-radius: 6px;
+            background: #1a1a1a;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 30px; font-weight: bold; color: #FFD700;
+            flex-shrink: 0; overflow: hidden;
+        }
+        .tp-logo img { width: 100%; height: 100%; object-fit: contain; }
+        .tp-titles { flex: 1; min-width: 200px; }
+        .tp-titles h2 {
+            color: #FFD700; font-size: 22px; font-weight: 700;
+            letter-spacing: 0.3px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .tp-titles .region {
+            font-size: 13px; color: #888;
+            display: flex; align-items: center; gap: 6px;
+            margin-top: 4px;
+        }
+        .tp-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .tp-btn {
+            background: #1a1a1a; color: #ccc; border: 1px solid #333;
+            border-radius: 6px; padding: 8px 14px; font-size: 13px; cursor: pointer;
+        }
+        .tp-btn:hover { background: #2a2a2a; }
+
+        .tp-meta { padding: 4px 22px 14px; border-bottom: 1px solid #222; }
+        .tp-meta-row {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 9px 0; border-bottom: 1px solid #1a1a1a; font-size: 13px;
+        }
+        .tp-meta-row:last-child { border-bottom: none; }
+        .tp-meta-row .label { color: #888; }
+        .tp-meta-row .value { color: #e0e0e0; font-weight: 500; display: flex; align-items: center; gap: 6px; }
+        .badge-vrs {
+            background: #d49a2f; color: #1b2838;
+            font-size: 10px; font-weight: 700;
+            padding: 1px 5px; border-radius: 3px;
+            letter-spacing: 0.5px;
+        }
+        .badge-dltv {
+            background: #3b9cf0; color: #0a0a0a;
+            font-size: 10px; font-weight: 700;
+            padding: 1px 5px; border-radius: 3px;
+            letter-spacing: 0.5px;
+        }
+
+        .tp-tabs {
+            display: flex; background: #111;
+            border-bottom: 1px solid #222;
+            overflow-x: auto;
+        }
+        .tp-tab {
+            padding: 13px 20px; font-size: 13px; color: #888;
+            cursor: pointer; border-bottom: 3px solid transparent;
+            white-space: nowrap; font-weight: 500;
+        }
+        .tp-tab:hover { color: #e0e0e0; }
+        .tp-tab.active { color: #FFD700; border-bottom-color: #FFD700; }
+
+        .tp-body { padding: 18px 22px 24px; }
+        .back-btn {
+            margin: 10px 22px 0;
+            padding: 8px 14px; border-radius: 6px; border: 1px solid #333;
+            background: #1a1a1a; color: #fff; cursor: pointer; font-size: 14px;
+        }
+        .back-btn:hover { background: #2a2a2a; }
+
+        .tp-section-title {
+            color: #FFD700; font-size: 15px; font-weight: 600;
+            margin: 6px 0 12px;
+            display: flex; align-items: center; justify-content: space-between;
+            flex-wrap: wrap; gap: 10px;
+        }
+
+        .tp-summary {
+            display: flex; align-items: center; gap: 26px;
+            background: #1a1a1a; padding: 12px 16px;
+            border-radius: 6px; margin-bottom: 12px; flex-wrap: wrap;
+            border: 1px solid #222;
+        }
+        .tp-summary .item { display: flex; flex-direction: column; gap: 2px; }
+        .tp-summary .item .k { color: #888; font-size: 12px; }
+        .tp-summary .item .v {
+            color: #e0e0e0; font-size: 15px; font-weight: 700;
+            display: flex; align-items: center; gap: 6px;
+        }
+
+        .tp-chart-wrap {
+            background: #1a1a1a; border-radius: 6px;
+            padding: 14px 16px 8px; margin-bottom: 16px;
+            border: 1px solid #222;
+            position: relative;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .tp-chart-yaxis {
+            display: flex; flex-direction: column; justify-content: space-between;
+            height: 200px; padding: 20px 0; font-size: 10px; color: #666;
+            text-align: right; width: 40px; flex-shrink: 0;
+        }
+        .tp-chart-scroll {
+            overflow-x: auto;
+            overflow-y: hidden;
+            width: 100%;
+            height: 220px;
+            flex: 1;
+        }
+        .tp-chart-scroll::-webkit-scrollbar { height: 6px; }
+        .tp-chart-scroll::-webkit-scrollbar-track { background: #111; }
+        .tp-chart-scroll::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+        
+        .tp-chart-svg { 
+            height: 200px;
+            display: block; 
+        }
+        
+        .tp-chart-legend {
+            display: flex; gap: 18px; justify-content: flex-end;
+            font-size: 12px; color: #888;
+            padding: 6px 4px 0;
+        }
+        .tp-chart-legend .dot {
+            display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+            margin-right: 6px; vertical-align: middle;
+        }
+        .chart-tooltip {
+            position: fixed; pointer-events: none;
+            background: #0f1923; border: 1px solid #444;
+            border-radius: 4px; padding: 6px 10px; font-size: 12px; color: #fff;
+            display: none; z-index: 1000; white-space: nowrap;
+        }
+
+        .tp-panel {
+            background: #1a1a1a; border-radius: 6px;
+            padding: 14px 16px; margin-bottom: 16px;
+            border: 1px solid #222;
+        }
+        .tp-panel h3 { color: #FFD700; font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+
+        .tp-match {
+            display: flex; align-items: center; gap: 12px;
+            padding: 8px 0; border-bottom: 1px solid #222; font-size: 13px;
+            cursor: pointer;
+        }
+        .tp-match:last-child { border-bottom: none; }
+        .tp-match .res {
+            font-weight: 700; width: 42px; text-align: center;
+            border-radius: 3px; padding: 3px 0; font-size: 12px;
+        }
+        .tp-match .res.w { background: #2e5d3a; color: #b7e8c1; }
+        .tp-match .res.l { background: #6b2828; color: #f4b8b8; }
+        .tp-match .res.t { background: #3b4a5c; color: #c7d5e0; }
+        .tp-match .opp { color: #e0e0e0; font-weight: 500; }
+        .tp-match .score { color: #888; }
+        .tp-match .stage { color: #666; font-size: 11px; margin-left: auto; text-align: right; }
+        
+        .tp-match-details {
+            background: #0d0d0d; border-left: 2px solid #555;
+            padding: 10px 14px; font-size: 12px; color: #aaa;
+            display: none; flex-direction: column; gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .vrs-result-block {
+            display: flex; align-items: stretch; gap: 20px;
+            background: #111; border: 1px solid #222;
+            padding: 12px; border-radius: 6px;
+            margin-top: 8px;
+        }
+        .vrs-team-col {
+            flex: 1; display: flex; flex-direction: column; gap: 4px;
+        }
+        .vrs-team-col .name { font-weight: bold; color: #fff; font-size: 14px; margin-bottom: 2px; }
+        .vrs-team-col .row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+        .vrs-team-col .row .label { color: #888; text-transform: uppercase; font-size: 10px; letter-spacing: 0.5px; }
+        .vrs-team-col .row .val { color: #ccc; font-weight: 500; }
+        
+        .vrs-team-col .result-row { border-top: 1px solid #222; padding-top: 4px; margin-top: 2px; }
+        .vrs-team-col .result-row .val { font-weight: bold; }
+        .vrs-team-col .result-row .val.plus { color: #4caf50; }
+        .vrs-team-col .result-row .val.minus { color: #f44336; }
+        .vrs-team-col .pos-change { font-size: 11px; font-weight: bold; margin-left: 6px; }
+        .vrs-team-col .pos-change.up { color: #4caf50; }
+        .vrs-team-col .pos-change.down { color: #f44336; }
+        
+        .vrs-divider {
+            display: flex; align-items: center; justify-content: center;
+            color: #444; font-weight: bold; font-size: 12px;
+            padding: 0 10px;
+        }
+
+        .tp-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 10px;
+        }
+        .tp-stat-card {
+            background: #111; border: 1px solid #222;
+            border-radius: 6px; padding: 12px;
+        }
+        .tp-stat-card .k { color: #888; font-size: 12px; margin-bottom: 4px; }
+        .tp-stat-card .v { color: #FFD700; font-size: 20px; font-weight: bold; }
+
+        .empty-note { color: #666; font-size: 12px; }
+
+        .tp-pane { display: none; }
+        .tp-pane.active { display: block; }
+
+        .news-item {
+            background: #111; border: 1px solid #222; border-radius: 6px;
+            padding: 12px; margin-bottom: 10px;
+            font-size: 13px; line-height: 1.5;
+        }
+        .news-text { color: #e0e0e0; }
+        .news-highlight { color: #FFD700; font-weight: bold; }
+        .news-negative { color: #f44336; font-weight: bold; }
+        .news-item.clickable { cursor: pointer; }
+        .news-item.clickable:hover { border-color: #FFD700; }
+        
+        .archive-btn {
+            display: block; margin: 10px 0; padding: 8px 14px;
+            background: #1a1a1a; border: 1px solid #333; border-radius: 6px;
+            color: #ccc; cursor: pointer; font-size: 13px; text-align: center;
+        }
+        .archive-btn:hover { background: #2a2a2a; color: #fff; }
+        .archive-section { display: none; margin-top: 15px; border-top: 1px dashed #333; padding-top: 15px; }
+
+        .hidden { display: none !important; }
+        .champ-badge {
+            display: inline-block; padding: 2px 6px; border-radius: 3px;
+            font-size: 11px; font-weight: bold; margin-right: 4px;
+        }
+        .champ-badge.ti { background: #FFD700; color: #000; }
+        .champ-badge.dor { background: #FFA500; color: #000; }
+        .champ-badge.second { background: #C0C0C0; color: #000; }
+        .champ-badge.third { background: #CD7F32; color: #000; }
     </style>
 </head>
 <body>
-    <h1>Valve Ranking &amp; Match History</h1>
+    <h1 id="mainTitle">DLTV Ranking &amp; Match History</h1>
     <p class="subtitle">Live Standings</p>
-    <p class="updated" id="updateTime">Загрузка...</p>
-    <div class="container">
-        <div class="column">
-            <div class="panel">
-                <h2>Рейтинг команд</h2>
-                <table id="rankingTable">
-                    <thead><tr><th>#</th><th>Команда</th><th>Очки</th><th class="change">Изм.</th></tr></thead>
-                    <tbody></tbody>
-                </table>
-            </div>
-            <div class="panel">
-                <h2>Head‑to‑Head</h2>
-                <div class="h2h-panel">
-                    <select id="h2hTeam1"></select>
-                    <select id="h2hTeam2"></select>
-                    <button onclick="showH2H()">Показать личные встречи</button>
-                    <div id="h2hOutput"></div>
+    <p class="updated" id="updateTime">Loading...</p>
+
+    <!-- ===== MAIN VIEW ===== -->
+    <div id="mainView" style="width:100%; display:flex; flex-direction:column; align-items:center;">
+        
+        <div class="rating-switch">
+            <button id="btnDltv" class="active" onclick="switchRating('dltv')">DLTV Ranking</button>
+            <button id="btnVrs" onclick="switchRating('vrs')">VRS Ranking</button>
+        </div>
+
+        <div class="container">
+            <div class="column">
+                <div class="panel">
+                    <h2 id="ratingPanelTitle">DLTV Ranking</h2>
+                    <table id="rankingTable">
+                        <thead><tr><th>#</th><th>Team</th><th id="pointsHeader">DLTV pts</th><th class="change">Chg</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div id="vrsLegend" class="legend" style="margin-top:10px; display:none;">
+                    <div class="legend-item"><div class="legend-color" style="background: #FFD700;"></div><span>Direct Invitation to the D'or TI</span></div>
+                    <div class="legend-item"><div class="legend-color" style="background: #555;"></div><span>Closed Qualifications to the D'or TI</span></div>
+                    <div class="legend-item"><div class="legend-color" style="background: #333;"></div><span>Didn't Qualify to the D'or TI</span></div>
+                </div>
+                <div class="panel">
+                    <h2>Head‑to‑Head</h2>
+                    <div class="h2h-panel">
+                        <select id="h2hTeam1"></select>
+                        <select id="h2hTeam2"></select>
+                        <button onclick="showH2H()">Show Head-to-Head</button>
+                        <div id="h2hOutput"></div>
+                    </div>
+                </div>
+                <div class="panel">
+                    <h2>Predictor</h2>
+                    <div class="predictor">
+                        <select id="predTeam1"></select>
+                        <select id="predTeam2"></select>
+                        <button onclick="showPredictor()">Calculate</button>
+                        <div id="predictorOutput" class="predictor-output"></div>
+                    </div>
+                </div>
+                <div class="panel">
+                    <h2>Champions</h2>
+                    <div class="champions" id="championsContainer"></div>
+                </div>
+                <div class="panel">
+                    <h2>Records</h2>
+                    <div class="records" id="recordsContainer"></div>
+                </div>
+                <div class="panel">
+                    <h2>Recent Matches</h2>
+                    <div id="matchHistory"></div>
                 </div>
             </div>
-            <div class="panel">
-                <h2>Предикт</h2>
-                <div class="predictor">
-                    <select id="predTeam1"></select>
-                    <select id="predTeam2"></select>
-                    <input type="number" id="predP1" placeholder="Шанс команды 1" min="0" max="100" step="1" value="50">
-                    <button onclick="showPredictor()">Рассчитать</button>
-                    <div id="predictorOutput" class="predictor-output"></div>
-                </div>
-            </div>
-            <div class="panel">
-                <h2>Champions</h2>
-                <div class="champions" id="championsContainer"></div>
-            </div>
-            <div class="panel">
-                <h2>Рекорды</h2>
-                <div class="records" id="recordsContainer"></div>
-            </div>
         </div>
-        <div class="column">
-            <div class="panel">
-                <h2>Последние матчи</h2>
-                <div id="matchHistory"></div>
-            </div>
-        </div>
+
+        <p class="footer">by DeepSeek and Yasha</p>
     </div>
 
-    <div class="legend">
-        <div class="legend-item"><div class="legend-color" style="background: #FFD700;"></div><span>Direct Invitation to the D'or TI</span></div>
-        <div class="legend-item"><div class="legend-color" style="background: #555;"></div><span>Closed Qualifications to the D'or TI</span></div>
-        <div class="legend-item"><div class="legend-color" style="background: #333;"></div><span>Didn't Qualify to the D'or TI</span></div>
+    <!-- ===== TEAM VIEW ===== -->
+    <div id="teamView">
+        <div id="teamProfileContent"></div>
     </div>
 
-    <p class="footer">by DeepSeek and Yasha</p>
+    <div class="chart-tooltip" id="chartTooltip"></div>
 
     <script>
-        let allRatings = {}, allHistory = [], championsData = { TI: {}, "D'or TI": {} };
+        // ====== DLTV CONFIG ======
+        const DLTV_CONFIG = {
+            maxPoints: 3000, // Повышено до 3000
+            baseStart: 1000,
+            multipliers: {
+                dorTI: 2.5,
+                ti: 1.5,
+                quals: 0.75,
+                regular: 1.0
+            },
+            scoreBonus: {
+                '2-0': 1.25,
+                '3-0': 1.25,
+                '3-1': 1.12,
+                '2-1': 1.00,
+                '3-2': 1.00
+            },
+            scorePenalty: {
+                '1-2': 0.80,
+                '2-3': 0.80
+            },
+            bo1Weight: 0.7,
+            decay: {
+                dorTI: 0.85,
+                ti: 0.65
+            }
+        };
 
-        // Функция для создания HTML с логотипом команды
+        let currentRatingType = 'dltv'; // 'dltv' | 'vrs'
+        let allRatingsVRS = {}, allRatingsDLTV = {}, allHistory = [], championsData = { TI: {}, "D'or TI": {} };
+        let currentTeamTab = 'info';
+        let currentTeamName = '';
+
+        // ====== View switching ======
+        function switchRating(type) {
+            currentRatingType = type;
+            const btnDltv = document.getElementById('btnDltv');
+            const btnVrs = document.getElementById('btnVrs');
+            const mainTitle = document.getElementById('mainTitle');
+            const pointsHeader = document.getElementById('pointsHeader');
+            const ratingPanelTitle = document.getElementById('ratingPanelTitle');
+            const vrsLegend = document.getElementById('vrsLegend');
+
+            if (type === 'dltv') {
+                btnDltv.classList.add('active');
+                btnVrs.classList.remove('active');
+                mainTitle.textContent = 'DLTV Ranking & Match History';
+                pointsHeader.textContent = 'DLTV pts';
+                ratingPanelTitle.textContent = 'DLTV Ranking';
+                vrsLegend.style.display = 'none';
+                renderRanking(allRatingsDLTV, null);
+            } else {
+                btnVrs.classList.add('active');
+                btnDltv.classList.remove('active');
+                mainTitle.textContent = 'Valve Ranking & Match History';
+                pointsHeader.textContent = 'VRS';
+                ratingPanelTitle.textContent = 'VRS Ranking';
+                vrsLegend.style.display = 'flex';
+                renderRanking(allRatingsVRS, null);
+            }
+            document.title = mainTitle.textContent;
+        }
+
+        function openTeam(team, targetMatchDate = null) {
+            if (!team) return;
+            document.getElementById('mainView').style.display = 'none';
+            document.getElementById('teamView').style.display = 'block';
+            currentTeamTab = targetMatchDate ? 'matches' : 'info';
+            currentTeamName = team;
+            renderTeamProfile(team);
+            
+            if (targetMatchDate) {
+                switchTeamTab('matches');
+                // Прокрутка к нужному матчу (если нужно)
+                setTimeout(() => {
+                    const matchEls = document.querySelectorAll('.tp-match');
+                    matchEls.forEach(el => {
+                        if (el.dataset.date === targetMatchDate) {
+                            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            el.style.backgroundColor = '#2a2a2a';
+                            setTimeout(() => el.style.backgroundColor = '', 2000);
+                        }
+                    });
+                }, 100);
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        function closeTeam() {
+            document.getElementById('teamView').style.display = 'none';
+            document.getElementById('mainView').style.display = 'flex';
+            document.getElementById('teamProfileContent').innerHTML = '';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        function switchTeamTab(tab) {
+            currentTeamTab = tab;
+            document.querySelectorAll('.tp-tab').forEach(el => {
+                el.classList.toggle('active', el.dataset.tab === tab);
+            });
+            document.querySelectorAll('.tp-pane').forEach(el => {
+                el.classList.toggle('active', el.dataset.pane === tab);
+            });
+        }
+        window.openTeam = openTeam;
+        window.closeTeam = closeTeam;
+        window.switchTeamTab = switchTeamTab;
+        window.switchRating = switchRating;
+
+        // ====== Helpers ======
         function teamWithLogo(team, color) {
-    const safeTeam = team.replace(/'/g, "\\'");
-    const colorStyle = color ? ` style="color:${color}"` : '';
-    const firstLetter = team.charAt(0).toUpperCase();
-    const imgSrc = `logos/${encodeURIComponent(team)}.png`;
-    const imgId = 'img_' + Math.random().toString(36).substr(2, 9);
-    const fbId = 'fb_' + Math.random().toString(36).substr(2, 9);
-    return `<div class="team-cell">
-        <img id="${imgId}" class="team-logo" src="${imgSrc}" alt="" onerror="document.getElementById('${imgId}').style.display='none';document.getElementById('${fbId}').style.display='flex';">
-        <div id="${fbId}" class="team-logo-fallback" style="display:none;">${firstLetter}</div>
-        <span class="team-name"${colorStyle}>${team}</span>
-    </div>`;
-}
+            const safeTeam = team.replace(/'/g, "\\'");
+            const colorStyle = color ? ` style="color:${color}"` : '';
+            const firstLetter = team.charAt(0).toUpperCase();
+            const imgSrc = `logos/${encodeURIComponent(team)}.png`;
+            const imgId = 'img_' + Math.random().toString(36).substr(2, 9);
+            const fbId = 'fb_' + Math.random().toString(36).substr(2, 9);
+            return `<div class="team-cell">
+                <img id="${imgId}" class="team-logo" src="${imgSrc}" alt="" onerror="document.getElementById('${imgId}').style.display='none';document.getElementById('${fbId}').style.display='flex';">
+                <div id="${fbId}" class="team-logo-fallback" style="display:none;">${firstLetter}</div>
+                <span class="team-name"${colorStyle}>${team}</span>
+            </div>`;
+        }
+        function escapeHtml(s) {
+            return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        }
+        function formatStage(stage) { 
+            if (!stage) return '';
+            let s = stage.replace(/ \(x[\d.]+\)/, '');
+            s = s.replace('Групповой этап', 'Group Stage');
+            s = s.replace('Финальный этап', 'Playoffs');
+            s = s.replace('Верхняя сетка', 'Upper Bracket');
+            s = s.replace('Нижняя сетка', 'Lower Bracket');
+            s = s.replace('Гранд-Финал', 'Grand Final');
+            s = s.replace('Пракк (КВ)', 'Practice (CQ)');
+            return s;
+        }
+        function randChoice(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
+        // ====== DLTV Calculation ======
+        function calcDLTV() {
+            let baseScores = {};
+            Object.keys(allRatingsVRS).forEach(t => baseScores[t] = DLTV_CONFIG.baseStart);
+            
+            let sortedMatches = [...allHistory].sort((a,b) => new Date(a.date) - new Date(b.date));
+            let matchDeltas = [];
+
+            sortedMatches.forEach(m => {
+                let mult = DLTV_CONFIG.multipliers.regular;
+                if (m.stage && m.stage.includes("D'or TI")) mult = DLTV_CONFIG.multipliers.dorTI;
+                else if (m.stage && m.stage.includes('TI')) mult = DLTV_CONFIG.multipliers.ti;
+                else if (m.stage && (m.stage.includes('квал') || m.stage.includes('CQ'))) mult = DLTV_CONFIG.multipliers.quals;
+
+                let scoreMod = 1.0;
+                if (m.score && DLTV_CONFIG.scoreBonus[m.score]) scoreMod = DLTV_CONFIG.scoreBonus[m.score];
+                else if (m.score && DLTV_CONFIG.scorePenalty[m.score]) scoreMod = DLTV_CONFIG.scorePenalty[m.score]; // Штраф для проигравшего
+                
+                // Внимание: штраф применяется к дельте проигравшего, а бонус - к победителю.
+                // Для упрощения мы применяем scoreMod к обоим, но в реальной модели лучше разделять.
+                // Здесь делаем так: победитель получает scoreBonus, проигравший - scorePenalty (если есть).
+                // Но в коде выше мы применяем scoreBonus к обоим. Исправим:
+                
+                let actual1 = (m.winner === 1) ? 1 : (m.winner === 0 ? 0.5 : 0);
+                let actual2 = 1 - actual1;
+                
+                let eloDiff = (allRatingsVRS[m.team2] || 1000) - (allRatingsVRS[m.team1] || 1000);
+                let exp1 = 1 / (1 + Math.pow(10, -eloDiff / 400));
+                let exp2 = 1 - exp1;
+
+                let k = 32;
+                let boMod = (m.format === 'BO1') ? DLTV_CONFIG.bo1Weight : 1.0;
+                
+                // Модификатор для победителя
+                let winMod = 1.0;
+                if (m.score && DLTV_CONFIG.scoreBonus[m.score]) winMod = DLTV_CONFIG.scoreBonus[m.score];
+                
+                // Модификатор для проигравшего
+                let loseMod = 1.0;
+                if (m.score && DLTV_CONFIG.scorePenalty[m.score]) loseMod = DLTV_CONFIG.scorePenalty[m.score];
+
+                let d1 = k * (actual1 - exp1) * mult * boMod;
+                let d2 = k * (actual2 - exp2) * mult * boMod;
+
+                if (m.winner === 1) { d1 *= winMod; d2 *= loseMod; }
+                else if (m.winner === 2) { d2 *= winMod; d1 *= loseMod; }
+                else { d1 *= 1.0; d2 *= 1.0; } // Ничья
+
+                if (baseScores[m.team1] !== undefined) baseScores[m.team1] += d1;
+                if (baseScores[m.team2] !== undefined) baseScores[m.team2] += d2;
+
+                matchDeltas.push({ date: m.date, team1: m.team1, team2: m.team2, d1: d1, d2: d2 });
+            });
+
+            let maxScore = -Infinity;
+            Object.values(baseScores).forEach(s => { if (s > maxScore) maxScore = s; });
+            
+            // Защита от отрицательных значений перед масштабированием
+            let minScore = Infinity;
+            Object.values(baseScores).forEach(s => { if (s < minScore) minScore = s; });
+            if (minScore < 0) {
+                // Сдвигаем все очки так, чтобы минимум был 0, если есть отрицательные
+                const shift = -minScore;
+                Object.keys(baseScores).forEach(t => baseScores[t] += shift);
+                maxScore = -Infinity;
+                Object.values(baseScores).forEach(s => { if (s > maxScore) maxScore = s; });
+            }
+
+            let scale = DLTV_CONFIG.maxPoints / maxScore;
+            let finalDLTV = {};
+            Object.keys(baseScores).forEach(t => {
+                finalDLTV[t] = Math.max(0, Math.round(baseScores[t] * scale)); // Убираем отрицательные значения
+            });
+
+            return { ratings: finalDLTV, matchDeltas };
+        }
+
+        // ====== Data loading ======
         async function loadData() {
             try {
-                const [r, h, p, c] = await Promise.all([
-                    fetch('vrs_ratings.json'),
-                    fetch('match_history.json'),
-                    fetch('vrs_previous.json').catch(() => null),
-                    fetch('champions.json').catch(() => null)
-                ]);
-                allRatings = await r.json();
+                const r = await fetch('vrs_ratings.json');
+                allRatingsVRS = await r.json();
+                
+                const h = await fetch('match_history.json');
                 allHistory = await h.json();
-                let prev = p ? await p.json() : null;
-                if (c) championsData = await c.json();
-                renderRanking(allRatings, prev);
+
+                const dltvResult = calcDLTV();
+                allRatingsDLTV = dltvResult.ratings;
+
+                try {
+                    const c = await fetch('champions.json');
+                    if (c.ok) championsData = await c.json();
+                } catch {}
+
+                renderRanking(currentRatingType === 'dltv' ? allRatingsDLTV : allRatingsVRS, null);
                 renderHistory(allHistory);
                 populateTeams();
                 renderRecords();
@@ -216,12 +696,15 @@
                 if (allHistory.length > 0) {
                     const lastMatch = allHistory.reduce((a,b) => new Date(a.date) > new Date(b.date) ? a : b);
                     const d = new Date(lastMatch.date);
-                    const timeStr = d.toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit' });
-                    document.getElementById('updateTime').textContent = 'Обновлено: ' + timeStr;
+                    const timeStr = d.toLocaleString('en-US', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit' });
+                    document.getElementById('updateTime').textContent = 'Updated: ' + timeStr;
                 } else {
-                    document.getElementById('updateTime').textContent = 'Нет данных';
+                    document.getElementById('updateTime').textContent = 'No data';
                 }
-            } catch(e) { document.getElementById('updateTime').textContent = 'Ошибка загрузки'; }
+            } catch(e) {
+                console.error(e);
+                document.getElementById('updateTime').textContent = 'Loading error';
+            }
         }
 
         function getStreak(team) {
@@ -249,15 +732,14 @@
 
         function renderRanking(ratings, previous) {
             const sorted = Object.entries(ratings).sort((a,b) => b[1]-a[1]);
-            let prevPos = {};
-            if(previous) { const ps = Object.entries(previous).sort((a,b) => b[1]-a[1]); ps.forEach(([t,_],i) => prevPos[t]=i+1); }
             const tbody = document.querySelector('#rankingTable tbody');
             tbody.innerHTML = '';
             sorted.forEach(([team, pts], idx) => {
-                const pos = idx+1, old = prevPos[team]||pos, diff = old - pos;
-                let ch = ''; if(diff>0) ch=`<span class="change-up">▲${diff}</span>`; else if(diff<0) ch=`<span class="change-down">▼${Math.abs(diff)}</span>`; else ch='<span class="change-same">—</span>';
+                const pos = idx+1;
                 const row = document.createElement('tr');
-                if(pos<=8) row.className='gold'; else if(pos<=24) row.className='black'; else row.className='grey';
+                if (currentRatingType === 'vrs') {
+                    if(pos<=8) row.className='gold'; else if(pos<=24) row.className='black'; else row.className='grey';
+                }
                 const streakText = getStreak(team);
                 let streakHtml = '';
                 if (streakText.includes('win')) {
@@ -265,55 +747,17 @@
                 } else if (streakText.includes('loss')) {
                     streakHtml = ` <span class="loss-streak">${streakText}</span>`;
                 }
-                const color = pos<=8 ? '#FFD700' : '';
+                const color = (currentRatingType === 'vrs' && pos<=8) ? '#FFD700' : '';
                 const logoHtml = teamWithLogo(team, color);
-                row.innerHTML = `<td class="pos">${pos}</td><td class="team" style="cursor:pointer;" onclick="window._toggleTeam('${team.replace(/'/g, "\\'")}', this.parentElement)">${logoHtml}${streakHtml}</td><td class="points">${Math.round(pts)}</td><td class="change">${ch}</td>`;
+                row.innerHTML = `<td class="pos">${pos}</td><td class="team" style="cursor:pointer;" onclick="window.openTeam('${team.replace(/'/g, "\\'")}')">${logoHtml}${streakHtml}</td><td class="points">${Math.round(pts)}</td><td class="change">—</td>`;
                 tbody.appendChild(row);
             });
         }
 
-        function formatStage(stage) { return stage ? stage.replace(/ \(x[\d.]+\)/, '') : ''; }
-
-        function getTeamMatches(team) { return allHistory.filter(m => m.team1===team || m.team2===team).slice(-10).reverse(); }
-
-        function toggleTeamMatches(team, row) {
-            const existing = document.querySelectorAll('.team-matches');
-            const next = row.nextSibling;
-            if (next && next.classList && next.classList.contains('team-matches') && next.dataset.team === team) {
-                next.remove();
-                return;
-            }
-            existing.forEach(el => el.remove());
-            const matches = getTeamMatches(team); if(!matches.length) return;
-            const tr = document.createElement('tr'); tr.className='team-matches'; tr.dataset.team = team;
-            const td = document.createElement('td'); td.colSpan=4;
-            matches.forEach(m => {
-                const opp = m.team1===team ? m.team2 : m.team1;
-                const res = (m.winner===1&&m.team1===team)||(m.winner===2&&m.team2===team) ? 'Win' : m.winner===0 ? 'Tie' : 'Loss';
-                const entry = document.createElement('div'); entry.className='team-match-entry';
-                entry.textContent = `vs ${opp}: ${res} (${m.score||'?-?'}) — ${formatStage(m.stage||'')}`;
-                const det = document.createElement('div'); det.className='team-match-details';
-                let h = '';
-                if(m.games) m.games.forEach(g => {
-                    const t1w = g.winner===1; const k1=g.k1, k2=g.k2;
-                    h += `<span class="map-score"><span class="${t1w?'winner':'loser'}">${k1}</span> : <span class="${t1w?'loser':'winner'}">${k2}</span></span> `;
-                });
-                if(m.format) h += `<span>${m.format}</span>`;
-                if(m.deltas){ const d1=m.deltas.team1, d2=m.deltas.team2; h += `<span class="delta"><span class="${d1>0?'delta-plus':'delta-minus'}">${m.team1}: ${d1>0?'+':''}${d1}</span> <span class="${d2>0?'delta-plus':'delta-minus'}">${m.team2}: ${d2>0?'+':''}${d2}</span></span>`; }
-                det.innerHTML = h;
-                entry.addEventListener('click', (e) => { e.stopPropagation(); det.style.display = det.style.display==='flex'?'none':'flex'; });
-                td.appendChild(entry); td.appendChild(det);
-            });
-            tr.appendChild(td);
-            row.parentNode.insertBefore(tr, row.nextSibling);
-        }
-
-        window._toggleTeam = function(team, row) { toggleTeamMatches(team, row); };
-
         function renderHistory(history) {
             const cont = document.getElementById('matchHistory');
             const recent = history.slice(-1111).reverse();
-            if(!recent.length){ cont.innerHTML='<p style="color:#666;">Нет сыгранных матчей</p>'; return; }
+            if(!recent.length){ cont.innerHTML='<p style="color:#666;">No matches played</p>'; return; }
             cont.innerHTML = '';
             recent.forEach(m => {
                 const sc = m.score||'?-?', st = formatStage(m.stage||'');
@@ -326,22 +770,6 @@
                     h += `<span class="map-score"><span class="${t1w?'winner':'loser'}">${k1}</span> : <span class="${t1w?'loser':'winner'}">${k2}</span></span> `;
                 });
                 if(m.format) h += `<span class="format-badge">${m.format}</span>`;
-
-                const pos1 = Object.keys(allRatings).sort((a,b) => (allRatings[b]||0) - (allRatings[a]||0)).indexOf(m.team1) + 1;
-                const pos2 = Object.keys(allRatings).sort((a,b) => (allRatings[b]||0) - (allRatings[a]||0)).indexOf(m.team2) + 1;
-                h += `<span style="color:#aaa;">#${pos1} #${pos2}</span>`;
-
-                if(m.deltas) {
-                    const r1_before = Math.round((allRatings[m.team1]||0) - (m.deltas.team1||0));
-                    const r2_before = Math.round((allRatings[m.team2]||0) - (m.deltas.team2||0));
-                    const r1_after = Math.round(allRatings[m.team1]||0);
-                    const r2_after = Math.round(allRatings[m.team2]||0);
-                    const d1 = m.deltas.team1;
-                    const d2 = m.deltas.team2;
-                    h += `<span class="team-rating-change">${m.team1}: ${r1_before} → ${r1_after} (${d1>0?'+':''}${d1})</span>`;
-                    h += `<span class="team-rating-change">${m.team2}: ${r2_before} → ${r2_after} (${d2>0?'+':''}${d2})</span>`;
-                }
-
                 det.innerHTML = h;
                 div.addEventListener('click', () => { det.style.display = det.style.display==='flex'?'none':'flex'; });
                 cont.appendChild(div); cont.appendChild(det);
@@ -349,7 +777,7 @@
         }
 
         function populateTeams() {
-            const teams = Object.keys(allRatings).sort((a,b) => a.localeCompare(b));
+            const teams = Object.keys(allRatingsVRS).sort((a,b) => a.localeCompare(b));
             const opts = teams.map(t => `<option value="${t}">${t}</option>`).join('');
             document.getElementById('h2hTeam1').innerHTML = opts;
             document.getElementById('h2hTeam2').innerHTML = opts;
@@ -366,7 +794,6 @@
                 det += `<span class="map-score"><span class="${g.winner===1?'winner':'loser'}">${g.k1}</span> : <span class="${g.winner===1?'loser':'winner'}">${g.k2}</span></span> `;
             });
             if(m.format) det += `<span>${m.format}</span>`;
-            if(m.deltas) det += `<span class="delta"><span class="${m.deltas.team1>0?'delta-plus':'delta-minus'}">${m.team1}: ${m.deltas.team1>0?'+':''}${m.deltas.team1}</span> <span class="${m.deltas.team2>0?'delta-plus':'delta-minus'}">${m.team2}: ${m.deltas.team2>0?'+':''}${m.deltas.team2}</span></span>`;
             det += '</div>';
             return base + det;
         }
@@ -374,7 +801,7 @@
         function showH2H() {
             const t1 = document.getElementById('h2hTeam1').value;
             const t2 = document.getElementById('h2hTeam2').value;
-            if (!t1 || !t2 || t1===t2) { document.getElementById('h2hOutput').innerHTML = '<p style="color:#f44;">Выберите две разные команды</p>'; return; }
+            if (!t1 || !t2 || t1===t2) { document.getElementById('h2hOutput').innerHTML = '<p style="color:#f44;">Select two different teams</p>'; return; }
 
             const matches = allHistory.filter(m => (m.team1===t1&&m.team2===t2) || (m.team1===t2&&m.team2===t1));
             let w1=0, w2=0;
@@ -386,7 +813,7 @@
             let html = `<div class="h2h-result">${t1} <b style="color:#FFD700;">${w1}</b> — <b style="color:#FFD700;">${w2}</b> ${t2}</div>`;
             html += '<div class="h2h-list">';
             if (matches.length === 0) {
-                html += '<p style="color:#666;">Личных встреч нет</p>';
+                html += '<p style="color:#666;">No head-to-head matches</p>';
             } else {
                 matches.slice(-20).reverse().forEach(m => {
                     html += makeMatchEntryHTML(m);
@@ -396,98 +823,39 @@
             document.getElementById('h2hOutput').innerHTML = html;
         }
 
-        function getForm(team) {
-            const matches = allHistory.filter(m => m.team1===team || m.team2===team).slice(-20);
-            let wins = 0, total = 0;
-            matches.forEach(m => {
-                if (m.winner === 0) return;
-                total++;
-                if ((m.winner===1 && m.team1===team) || (m.winner===2 && m.team2===team)) wins++;
-            });
-            return total === 0 ? 0.5 : wins / total;
-        }
-
-        function getH2HScore(t1, t2) {
-            const matches = allHistory.filter(m => (m.team1===t1&&m.team2===t2) || (m.team1===t2&&m.team2===t1));
-            let w1 = 0, w2 = 0;
-            matches.forEach(m => {
-                if ((m.winner===1&&m.team1===t1) || (m.winner===2&&m.team2===t1)) w1++;
-                else if ((m.winner===1&&m.team1===t2) || (m.winner===2&&m.team2===t2)) w2++;
-            });
-            const total = w1 + w2;
-            if (total === 0) return 0.5;
-            return w1 / total;
-        }
-
-        function getUpsetFactor(r1, r2) {
-            const diff = Math.abs(r1 - r2);
-            if (diff > 500) return 0.08;
-            if (diff > 300) return 0.10;
-            if (diff > 150) return 0.12;
-            if (diff > 50)  return 0.15;
-            return 0.20;
-        }
-
         function showPredictor() {
             const t1 = document.getElementById('predTeam1').value;
             const t2 = document.getElementById('predTeam2').value;
-            const manualP = parseFloat(document.getElementById('predP1').value) / 100;
             if (!t1 || !t2 || t1===t2) {
-                document.getElementById('predictorOutput').innerHTML = '<span style="color:#f44;">Выберите две разные команды</span>';
+                document.getElementById('predictorOutput').innerHTML = '<span style="color:#f44;">Select two different teams</span>';
                 return;
             }
-            if (isNaN(manualP) || manualP < 0 || manualP > 1) {
-                document.getElementById('predictorOutput').innerHTML = '<span style="color:#f44;">Некорректный шанс</span>';
-                return;
-            }
-            const r1 = allRatings[t1] || 1500;
-            const r2 = allRatings[t2] || 1500;
-            const eloP = 1 / (1 + Math.pow(10, (r2 - r1) / 400));
-            const formP = getForm(t1);
-            const h2hP = getH2HScore(t1, t2);
-
-            const finalP = 0.25 * eloP + 0.2 * formP + 0.15 * h2hP + 0.4 * manualP;
-            const p1 = Math.max(0.01, Math.min(0.99, finalP));
-            const p2 = 1 - p1;
-
-            const k1 = Math.max(1.01, (0.95 / p1).toFixed(2));
-            const k2 = Math.max(1.01, (0.95 / p2).toFixed(2));
-
-            const upset = getUpsetFactor(r1, r2);
-            const pCardWin = p1 * (1 - upset) + 0.5 * upset;
-            const qCardWin = 1 - pCardWin;
-
-            const prob20 = pCardWin * pCardWin;
-            const prob02 = qCardWin * qCardWin;
-            const prob21 = 2 * pCardWin * qCardWin * pCardWin;
-            const prob12 = 2 * qCardWin * pCardWin * qCardWin;
-            const totalProb = prob20 + prob02 + prob21 + prob12;
-            const n20 = prob20 / totalProb;
-            const n02 = prob02 / totalProb;
-            const n21 = prob21 / totalProb;
-            const n12 = prob12 / totalProb;
-
-            let bestScore = '2-0';
-            let bestProb = n20;
-            if (n02 > bestProb) { bestScore = '0-2'; bestProb = n02; }
-            if (n21 > bestProb) { bestScore = '2-1'; bestProb = n21; }
-            if (n12 > bestProb) { bestScore = '1-2'; bestProb = n12; }
+            
+            const useDLTV = currentRatingType === 'dltv';
+            const ratings = useDLTV ? allRatingsDLTV : allRatingsVRS;
+            const label = useDLTV ? 'DLTV pts' : 'VRS';
+            
+            const r1 = ratings[t1] || (useDLTV ? 1000 : 1500);
+            const r2 = ratings[t2] || (useDLTV ? 1000 : 1500);
+            
+            const exp1 = 1 / (1 + Math.pow(10, (r2 - r1) / 400));
+            const exp2 = 1 - exp1;
 
             let html = `
-                <div>Предикт: ${t1} vs ${t2}</div>
-                <div>Ожидаемый счёт: <b style="color:#FFD700;">${bestScore}</b> (вероятность ${Math.round(bestProb*100)}%)</div>
-                <div style="margin-top:6px;">Вероятности исходов:</div>
-                <div>${t1} 2-0: ${Math.round(n20*100)}% &nbsp;|&nbsp; ${t1} 2-1: ${Math.round(n21*100)}%</div>
-                <div>${t2} 2-0: ${Math.round(n02*100)}% &nbsp;|&nbsp; ${t2} 2-1: ${Math.round(n12*100)}%</div>
-                <div style="margin-top:6px;">Коэффициенты: ${t1}: ${k1}, ${t2}: ${k2}</div>
-                <div>Если победит ${t1}: +${Math.round(32 * (1 - eloP))} / ${Math.round(-32 * eloP)}</div>
-                <div>Если победит ${t2}: +${Math.round(32 * (1 - (1 - eloP)))} / ${Math.round(-32 * (1 - eloP))}</div>
+                <div>Prediction (${label} based): <b>${t1}</b> vs <b>${t2}</b></div>
+                <div style="margin-top:8px; display:flex; justify-content:space-between; font-size:15px;">
+                    <span>${t1}: <b style="color:#4caf50;">${Math.round(exp1*100)}%</b></span>
+                    <span>${t2}: <b style="color:#4caf50;">${Math.round(exp2*100)}%</b></span>
+                </div>
+                <div style="margin-top:4px; font-size:12px; color:#888;">
+                    Rating diff: ${Math.round(Math.abs(r1 - r2))} ${label}
+                </div>
             `;
 
             const h2hMatches = allHistory.filter(m => (m.team1===t1&&m.team2===t2) || (m.team1===t2&&m.team2===t1));
-            html += '<div class="pred-matches"><h4>Личные встречи</h4>';
+            html += '<div class="pred-matches"><h4>Head-to-head</h4>';
             if (h2hMatches.length === 0) {
-                html += '<p style="color:#666;">Личных встреч нет</p>';
+                html += '<p style="color:#666;">No head-to-head matches</p>';
             } else {
                 h2hMatches.slice(-5).reverse().forEach(m => {
                     html += makeMatchEntryHTML(m);
@@ -495,46 +863,17 @@
             }
             html += '</div>';
 
-            const t1Recent = allHistory.filter(m => m.team1===t1 || m.team2===t1).slice(-10).reverse();
-            const t2Recent = allHistory.filter(m => m.team1===t2 || m.team2===t2).slice(-10).reverse();
-
-            html += '<div class="pred-matches"><h4>Последние 10 матчей: ' + t1 + '</h4>';
-            if (t1Recent.length === 0) html += '<p style="color:#666;">Нет матчей</p>';
-            t1Recent.forEach(m => { html += makeMatchEntryHTML(m); });
-            html += '</div>';
-
-            html += '<div class="pred-matches"><h4>Последние 10 матчей: ' + t2 + '</h4>';
-            if (t2Recent.length === 0) html += '<p style="color:#666;">Нет матчей</p>';
-            t2Recent.forEach(m => { html += makeMatchEntryHTML(m); });
-            html += '</div>';
-
             document.getElementById('predictorOutput').innerHTML = html;
         }
 
         function renderRecords() {
             const container = document.getElementById('recordsContainer');
-            const teams = Object.keys(allRatings);
+            const teams = Object.keys(allRatingsVRS);
             const bestWinStreaks = [];
             const bestLossStreaks = [];
-            const peakVRS = [];
 
             teams.forEach(team => {
                 const matches = allHistory.filter(m => m.team1===team || m.team2===team).sort((a,b) => new Date(a.date) - new Date(b.date));
-
-                let currentRating = allRatings[team] || 1500;
-                let peak = currentRating;
-                let peakDate = null;
-                matches.forEach(m => {
-                    if (m.deltas) {
-                        const delta = m.team1 === team ? m.deltas.team1 : m.deltas.team2;
-                        currentRating += delta;
-                        if (currentRating > peak) {
-                            peak = currentRating;
-                            peakDate = m.date;
-                        }
-                    }
-                });
-                peakVRS.push({team, value: peak, date: peakDate});
 
                 let curWin = 0, curLoss = 0;
                 let winMatches = [], lossMatches = [];
@@ -597,14 +936,13 @@
 
             bestWinStreaks.sort((a,b) => b.streak - a.streak);
             bestLossStreaks.sort((a,b) => b.streak - a.streak);
-            peakVRS.sort((a,b) => b.value - a.value);
 
-            let html = '<div class="record-group"><h3>Топ 5 Win Streak</h3>';
+            let html = '<div class="record-group"><h3>Top 5 Win Streak</h3>';
             bestWinStreaks.slice(0,5).forEach(rec => {
                 html += `<div class="record-entry" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='flex'?'none':'flex'">${teamWithLogo(rec.team)} — <span style="color:#4caf50;">${rec.streak} match win streak</span></div>`;
                 html += '<div class="record-matches" style="display:none;flex-direction:column;">';
                 if (rec.breakMatch) {
-                    html += `<div class="streak-break">Прервано:</div>`;
+                    html += `<div class="streak-break">Broken by:</div>`;
                     html += makeMatchEntryHTML(rec.breakMatch);
                 }
                 rec.matches.forEach(m => { html += makeMatchEntryHTML(m); });
@@ -612,48 +950,16 @@
             });
             html += '</div>';
 
-            html += '<div class="record-group"><h3>Топ 5 Loss Streak</h3>';
+            html += '<div class="record-group"><h3>Top 5 Loss Streak</h3>';
             bestLossStreaks.slice(0,5).forEach(rec => {
                 html += `<div class="record-entry" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='flex'?'none':'flex'">${teamWithLogo(rec.team)} — <span style="color:#f44336;">${rec.streak} match loss streak</span></div>`;
                 html += '<div class="record-matches" style="display:none;flex-direction:column;">';
                 if (rec.breakMatch) {
-                    html += `<div class="streak-break-win">Прервано:</div>`;
+                    html += `<div class="streak-break-win">Broken by:</div>`;
                     html += makeMatchEntryHTML(rec.breakMatch);
                 }
                 rec.matches.forEach(m => { html += makeMatchEntryHTML(m); });
                 html += '</div>';
-            });
-            html += '</div>';
-
-            html += '<div class="record-group"><h3>Топ 5 Максимальный VRS</h3>';
-            peakVRS.slice(0,5).forEach(rec => {
-                let contextMatches = [];
-                if (rec.date) {
-                    const teamMatches = allHistory
-                        .filter(m => m.team1===rec.team || m.team2===rec.team)
-                        .sort((a,b) => new Date(a.date) - new Date(b.date));
-
-                    const peakIndex = teamMatches.findIndex(m => new Date(m.date) >= new Date(rec.date));
-                    if (peakIndex !== -1) {
-                        const start = Math.max(0, peakIndex - 6);
-                        const end = Math.min(teamMatches.length - 1, peakIndex + 3);
-                        contextMatches = teamMatches.slice(start, end + 1).reverse();
-                    }
-                }
-
-                const teamLabel = rec.date
-                    ? `<span style="cursor:pointer;" onclick="this.parentElement.nextElementSibling.style.display=this.parentElement.nextElementSibling.style.display==='flex'?'none':'flex'">${teamWithLogo(rec.team)}</span>`
-                    : `${teamWithLogo(rec.team)}`;
-
-                html += `<div class="record-entry">${teamLabel} — <span style="color:#FFD700;">${Math.round(rec.value)} VRS</span>${rec.date ? `<span class="record-dates">${rec.date.slice(0,10)}</span>` : ''}</div>`;
-
-                if (contextMatches.length > 0) {
-                    html += '<div class="record-matches" style="display:none;flex-direction:column;">';
-                    contextMatches.forEach(m => { html += makeMatchEntryHTML(m); });
-                    html += '</div>';
-                } else {
-                    html += '<div class="record-matches" style="display:none;flex-direction:column;"><p style="color:#666;">Нет данных</p></div>';
-                }
             });
             html += '</div>';
 
@@ -668,7 +974,11 @@
             const tiList = Object.entries(ti).sort((a,b) => b[1] - a[1]);
             const dorList = Object.entries(dor).sort((a,b) => b[1] - a[1]);
 
-            const platinum = tiList.filter(([team]) => dor[team]);
+            // Platinum: TI = 1pt, D'or TI = 2pt
+            const platinum = tiList.map(([team, tiCount]) => {
+                const dorCount = dor[team] || 0;
+                return { team, points: (tiCount * 1) + (dorCount * 2), tiCount, dorCount };
+            }).filter(x => x.points > 0).sort((a,b) => b.points - a.points);
 
             let html = '';
 
@@ -677,7 +987,7 @@
                 html += '<p style="color:#666;">No champions yet</p>';
             } else {
                 tiList.forEach(([team, count]) => {
-                    html += `<div class="champ-entry">${teamWithLogo(team)} — <span class="champ-titles">${count} титул${count>1?'а':''}</span></div>`;
+                    html += `<div class="champ-entry">${teamWithLogo(team)} — <span class="champ-titles">${count} title${count>1?'s':''}</span></div>`;
                 });
             }
             html += '</div>';
@@ -687,7 +997,7 @@
                 html += '<p style="color:#666;">No champions yet</p>';
             } else {
                 dorList.forEach(([team, count]) => {
-                    html += `<div class="champ-entry">${teamWithLogo(team)} — <span class="champ-titles">${count} титул${count>1?'а':''}</span></div>`;
+                    html += `<div class="champ-entry">${teamWithLogo(team)} — <span class="champ-titles">${count} title${count>1?'s':''}</span></div>`;
                 });
             }
             html += '</div>';
@@ -696,14 +1006,615 @@
             if (platinum.length === 0) {
                 html += '<p style="color:#666;">No champions yet</p>';
             } else {
-                platinum.forEach(([team, tiCount]) => {
-                    const dorCount = dor[team];
-                    html += `<div class="champ-entry">${teamWithLogo(team)} — <span class="champ-titles">TI: ${tiCount}, D’or TI: ${dorCount}</span></div>`;
+                platinum.forEach(rec => {
+                    html += `<div class="champ-entry">${teamWithLogo(rec.team)} — <span class="champ-titles">TI: ${rec.tiCount}, D’or TI: ${rec.dorCount} (${rec.points} pts)</span></div>`;
                 });
             }
             html += '</div>';
 
             container.innerHTML = html;
+        }
+
+        // ====== Team profile ======
+        function renderTeamProfile(team) {
+            const container = document.getElementById('teamProfileContent');
+            const ratingVRS = allRatingsVRS[team];
+            const ratingDLTV = allRatingsDLTV[team];
+            if (ratingVRS === undefined) {
+                container.innerHTML = `<p class="empty-note">Team «${escapeHtml(team)}» not found in ranking.</p>`;
+                return;
+            }
+
+            const sortedVRS = Object.entries(allRatingsVRS).sort((a,b) => b[1]-a[1]);
+            const positionVRS = sortedVRS.findIndex(([t]) => t === team) + 1;
+            
+            const sortedDLTV = Object.entries(allRatingsDLTV).sort((a,b) => b[1]-a[1]);
+            const positionDLTV = sortedDLTV.findIndex(([t]) => t === team) + 1;
+
+            const teamMatches = allHistory
+                .filter(m => m.team1 === team || m.team2 === team)
+                .sort((a,b) => new Date(a.date) - new Date(b.date));
+
+            let wins = 0, losses = 0, ties = 0;
+            teamMatches.forEach(m => {
+                if (m.winner === 0) { ties++; return; }
+                const isWin = (m.winner===1 && m.team1===team) || (m.winner===2 && m.team2===team);
+                if (isWin) wins++; else losses++;
+            });
+            const totalDecided = wins + losses;
+            const winrate = totalDecided ? Math.round(wins / totalDecided * 100) : 0;
+
+            const tiCount = championsData["TI"] && championsData["TI"][team] ? championsData["TI"][team] : 0;
+            const dorCount = championsData["D'or TI"] && championsData["D'or TI"][team] ? championsData["D'or TI"][team] : 0;
+            
+            let achHtml = '';
+            if (tiCount > 0) achHtml += `<div class="champ-entry"><span class="champ-badge ti">TI Champion</span> ${tiCount} time${tiCount>1?'s':''}</div>`;
+            if (dorCount > 0) achHtml += `<div class="champ-entry"><span class="champ-badge dor">D'or TI Champion</span> ${dorCount} time${dorCount>1?'s':''}</div>`;
+            if (!tiCount && !dorCount) achHtml = '<p class="empty-note">No TI or D\'or TI titles</p>';
+
+            // === ГЕНЕРАЦИЯ НОВОСТЕЙ ===
+            let freshNews = [];
+            let archiveNews = [];
+            const totalMatches = teamMatches.length;
+
+            // 1. Апсеты/Апсет-поражения
+            teamMatches.forEach((m, idx) => {
+                const matchesLeft = totalMatches - idx;
+                const opp = m.team1 === team ? m.team2 : m.team1;
+                let rMainBefore = allRatingsVRS[team];
+                let rOppBefore = allRatingsVRS[opp] || 1500;
+                
+                const isWin = (m.winner===1 && m.team1===team) || (m.winner===2 && m.team2===team);
+                const diff = rOppBefore - rMainBefore;
+                let newsItem = null;
+
+                if (isWin && diff >= 200) {
+                    const texts = [
+                        `Stunning victory! ${team} defeated the favorite ${opp} (${m.score}), who was ranked higher by ${Math.round(diff)} VRS points!`,
+                        `Upset! ${team} sensationally beats ${opp} (${m.score}), overcoming a ${Math.round(diff)} VRS deficit.`,
+                        `${team} makes a comeback against ${opp} (${m.score})! The rating difference was ${Math.round(diff)} in favor of the opponent.`,
+                        `Giant killing! ${team} unexpectedly takes down ${opp} (${m.score}), despite being ${Math.round(diff)} points behind.`,
+                        `Sensation on the server! ${team} snatches a win against ${opp} (${m.score}). On paper, the underdogs were weaker by ${Math.round(diff)} VRS.`
+                    ];
+                    newsItem = { date: m.date, text: randChoice(texts), match: m };
+                } else if (!isWin && m.winner !== 0 && -diff >= 200) {
+                    const texts = [
+                        `Unexpected defeat. ${team} loses to ${opp} (${m.score}), despite having a ${Math.round(-diff)} VRS points advantage.`,
+                        `Favorite's downfall. ${team} falls to ${opp} (${m.score}), who were ranked lower by ${Math.round(-diff)} VRS points.`,
+                        `Sensation! ${opp} defeats ${team} (${m.score}), despite a ${Math.round(-diff)} VRS deficit.`,
+                        `Painful loss for ${team}. They couldn't handle ${opp} (${m.score}), who were ${Math.round(-diff)} points below them in the table.`,
+                        `Upset not in their favor. ${team} falls to ${opp} (${m.score}). Losing points against a team with a ${Math.round(-diff)} VRS difference.`
+                    ];
+                    newsItem = { date: m.date, text: randChoice(texts), match: m };
+                }
+
+                if (newsItem) {
+                    if (matchesLeft <= 20) freshNews.push(newsItem);
+                    else archiveNews.push(newsItem);
+                }
+            });
+
+            // 2. Серии
+            let currentWinStreak = 0;
+            let currentLossStreak = 0;
+            for (let i = 0; i < teamMatches.length; i++) {
+                const m = teamMatches[i];
+                const matchesLeft = totalMatches - i;
+                const isWin = (m.winner===1 && m.team1===team) || (m.winner===2 && m.team2===team);
+                const isTie = m.winner === 0;
+                const opp = m.team1 === team ? m.team2 : m.team1;
+                let newsItem = null;
+
+                if (isTie) {
+                    if (currentWinStreak >= 3) {
+                        newsItem = { date: m.date, text: randChoice([
+                            `${team}'s ${currentWinStreak}-match win streak was broken by a draw with ${opp}.`,
+                            `A draw with ${opp} stopped ${team}'s win streak of ${currentWinStreak} matches.`,
+                            `${opp} halts ${team}'s winning run (${currentWinStreak} games in a row) with a tie.`
+                        ]), match: m };
+                    } else if (currentLossStreak >= 5) {
+                        newsItem = { date: m.date, text: randChoice([
+                            `A draw with ${opp} ended ${team}'s ${currentLossStreak}-match losing streak.`,
+                            `${team} finally gets points against ${opp}, breaking a loss streak of ${currentLossStreak} games.`,
+                            `${team}'s dark times are halted by a draw with ${opp} after ${currentLossStreak} losses.`
+                        ]), match: m };
+                    }
+                    currentWinStreak = 0;
+                    currentLossStreak = 0;
+                } else if (isWin) {
+                    if (currentLossStreak >= 5) {
+                        newsItem = { date: m.date, text: randChoice([
+                            `Long-awaited victory! ${team} beats ${opp} (${m.score}), snapping a ${currentLossStreak}-match losing streak.`,
+                            `End of the slump. ${team} defeats ${opp} (${m.score}) after ${currentLossStreak} straight losses.`,
+                            `${team} breaks the curse! The win over ${opp} (${m.score}) ends a streak of ${currentLossStreak} defeats.`
+                        ]), match: m };
+                    }
+                    currentWinStreak++;
+                    currentLossStreak = 0;
+                } else {
+                    if (currentWinStreak >= 3) {
+                        newsItem = { date: m.date, text: randChoice([
+                            `${team}'s ${currentWinStreak}-match win streak was interrupted by a loss to ${opp} (${m.score}).`,
+                            `${opp} stops the surging ${team} (${m.score}), ending a ${currentWinStreak}-match win streak.`,
+                            `The loss to ${opp} (${m.score}) puts an end to ${team}'s ${currentWinStreak}-game win streak.`
+                        ]), match: m };
+                    }
+                    currentLossStreak++;
+                    currentWinStreak = 0;
+                }
+
+                if (newsItem) {
+                    if (matchesLeft <= 20) freshNews.push(newsItem);
+                    else archiveNews.push(newsItem);
+                }
+            }
+
+            // 3. Титулы
+            teamMatches.forEach((m, idx) => {
+                const matchesLeft = totalMatches - idx;
+                const isTI = m.stage && m.stage.includes('TI') && !m.stage.includes('D\'or');
+                const isDor = m.stage && m.stage.includes('D\'or TI');
+                
+                if (!isTI && !isDor) return;
+                
+                const isGrandFinal = m.stage.toLowerCase().includes('гранд-финал') || m.stage.toLowerCase().includes('grand final');
+                if (!isGrandFinal) return;
+
+                const opp = m.team1 === team ? m.team2 : m.team1;
+                const isWin = (m.winner===1 && m.team1===team) || (m.winner===2 && m.team2===team);
+                const score = m.score || '?-?';
+                const tourneyName = isTI ? 'TI' : "D'or TI";
+                let newsItem = null;
+
+                if (isWin) {
+                    const texts = [
+                        `${team} becomes the champion of ${tourneyName}! In the grand final, they defeated ${opp} with a score of ${score}.`,
+                        `Triumph! ${team} wins ${tourneyName}, beating ${opp} in the final (${score}).`,
+                        `${team} lifts the ${tourneyName} trophy! ${opp} had no answer in the decisive match (${score}).`,
+                        `Gold for ${team}! They claim ${tourneyName}, leaving ${opp} behind in the final (${score}).`,
+                        `A historic moment! ${team} writes their name in history as the ${tourneyName} winner, defeating ${opp} (${score}).`
+                    ];
+                    newsItem = { date: m.date, text: randChoice(texts), match: m };
+                } else if (m.winner !== 0) {
+                    const texts = [
+                        `${team} takes second place at ${tourneyName}. In a hard-fought grand final, they fell to ${opp} (${score}).`,
+                        `Silver for ${team} at ${tourneyName}. ${opp} proved stronger in the final showdown (${score}).`,
+                        `${team} stops one step short of the ${tourneyName} title, losing the final against ${opp} (${score}).`,
+                        `The final didn't go ${team}'s way. They secure second place at ${tourneyName}, losing to ${opp} (${score}).`,
+                        `A fight to the end! ${team} loses the ${tourneyName} grand final to ${opp} (${score}) and finishes 2nd.`
+                    ];
+                    newsItem = { date: m.date, text: randChoice(texts), match: m };
+                }
+
+                if (newsItem) {
+                    const limit = isTI ? 30 : 60;
+                    if (matchesLeft <= limit) freshNews.push(newsItem);
+                    else archiveNews.push(newsItem);
+                }
+            });
+
+            // 4. Топ-1
+            const currentTop1VRS = sortedVRS[0][0];
+            const currentTop1DLTV = sortedDLTV[0][0];
+            if (currentTop1VRS === team || currentTop1DLTV === team) {
+                let text = '';
+                if (currentTop1VRS === team && currentTop1DLTV === team) {
+                    text = randChoice([
+                        `${team} is now #1 in both VRS and DLTV rankings!`,
+                        `Double domination! ${team} leads both the VRS and DLTV leaderboards.`,
+                        `${team} sits at the top of the world in both rankings.`
+                    ]);
+                } else if (currentTop1VRS === team) {
+                    text = randChoice([
+                        `${team} has climbed to #1 in the VRS ranking!`,
+                        `${team} is the new VRS leader!`,
+                        `VRS #1: ${team} takes the top spot.`
+                    ]);
+                } else {
+                    text = randChoice([
+                        `${team} has climbed to #1 in the DLTV ranking!`,
+                        `${team} is the new DLTV leader!`,
+                        `DLTV #1: ${team} takes the top spot.`
+                    ]);
+                }
+                freshNews.push({ date: new Date().toISOString(), text: text, match: null });
+            }
+
+            freshNews.sort((a,b) => new Date(b.date) - new Date(a.date));
+            archiveNews.sort((a,b) => new Date(b.date) - new Date(a.date));
+
+            let newsHtml = '';
+            if (freshNews.length === 0) {
+                newsHtml = '<p class="empty-note">No fresh news about the team yet.</p>';
+            } else {
+                freshNews.forEach(n => {
+                    // Клик по новости с матчем открывает матч в профиле команды (через data-date)
+                    const clickAttr = n.match ? `onclick="openTeam('${team}', '${n.match.date}')"` : '';
+                    newsHtml += `<div class="news-item ${n.match?'clickable':''}" ${clickAttr}><span class="news-text">${n.text}</span></div>`;
+                });
+            }
+
+            let archiveHtml = '';
+            if (archiveNews.length === 0) {
+                archiveHtml = '<p class="empty-note">No archived news.</p>';
+            } else {
+                archiveNews.forEach(n => {
+                    const clickAttr = n.match ? `onclick="openTeam('${team}', '${n.match.date}')"` : '';
+                    archiveHtml += `<div class="news-item ${n.match?'clickable':''}" ${clickAttr} style="opacity:0.7;"><span class="news-text">${n.text}</span></div>`;
+                });
+            }
+
+            const imgSrc = `logos/${encodeURIComponent(team)}.png`;
+            const firstLetter = team.charAt(0).toUpperCase();
+
+            let html = `
+                <button class="back-btn" onclick="closeTeam()">← Back to Ranking</button>
+                <div class="tp-header">
+                    <div class="tp-logo">
+                        <img src="${imgSrc}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                        <div style="display:none;">${firstLetter}</div>
+                    </div>
+                    <div class="tp-titles">
+                        <h2>${escapeHtml(team)}</h2>
+                        <div class="region">VRS #${positionVRS} · DLTV #${positionDLTV}</div>
+                    </div>
+                    <div class="tp-actions">
+                        <button class="tp-btn" onclick="closeTeam()">Back</button>
+                    </div>
+                </div>
+
+                <div class="tp-meta">
+                    <div class="tp-meta-row">
+                        <div class="label">DLTV Ranking</div>
+                        <div class="value">#${positionDLTV} <span class="badge-dltv">DLTV</span> ${Math.round(ratingDLTV)}</div>
+                    </div>
+                    <div class="tp-meta-row">
+                        <div class="label">VRS Ranking</div>
+                        <div class="value">#${positionVRS} <span class="badge-vrs">VRS</span> ${Math.round(ratingVRS)}</div>
+                    </div>
+                    <div class="tp-meta-row">
+                        <div class="label">Winrate</div>
+                        <div class="value">${winrate}% <span style="color:#888;font-weight:400;font-size:12px;">(${wins}W / ${losses}L${ties?` / ${ties}T`:''})</span></div>
+                    </div>
+                </div>
+
+                <div class="tp-tabs">
+                    <div class="tp-tab active" data-tab="info" onclick="switchTeamTab('info')">Info</div>
+                    <div class="tp-tab" data-tab="matches" onclick="switchTeamTab('matches')">Matches</div>
+                    <div class="tp-tab" data-tab="stats" onclick="switchTeamTab('stats')">Stats</div>
+                    <div class="tp-tab" data-tab="news" onclick="switchTeamTab('news')">News</div>
+                    <div class="tp-tab" data-tab="achievements" onclick="switchTeamTab('achievements')">Achievements</div>
+                    <div class="tp-tab" data-tab="winrate" onclick="switchTeamTab('winrate')">Winrate</div>
+                </div>
+
+                <div class="tp-body">
+                    <div class="tp-pane active" data-pane="info">
+                        <div class="tp-section-title">
+                            DLTV vs VRS Development
+                        </div>
+                        <div class="tp-chart-wrap">
+                            <div class="tp-chart-yaxis" id="chartYAxis"></div>
+                            <div class="tp-chart-scroll" id="chartScrollContainer">
+                                <svg class="tp-chart-svg" id="ratingChart" preserveAspectRatio="none"></svg>
+                            </div>
+                        </div>
+                        <div class="tp-chart-legend">
+                            <span><span class="dot" style="background:#e8891a;"></span>VRS</span>
+                            <span><span class="dot" style="background:#3b9cf0;"></span>DLTV</span>
+                        </div>
+                    </div>
+
+                    <div class="tp-pane" data-pane="matches">
+                        <div class="tp-panel">
+                            <h3>Matches</h3>
+                            <div id="teamMatchesList"></div>
+                        </div>
+                    </div>
+
+                    <div class="tp-pane" data-pane="stats">
+                        <div class="tp-stats-grid">
+                            <div class="tp-stat-card">
+                                <div class="k">Total Matches</div>
+                                <div class="v">${teamMatches.length}</div>
+                            </div>
+                            <div class="tp-stat-card">
+                                <div class="k">Wins</div>
+                                <div class="v" style="color:#4caf50;">${wins}</div>
+                            </div>
+                            <div class="tp-stat-card">
+                                <div class="k">Losses</div>
+                                <div class="v" style="color:#f44336;">${losses}</div>
+                            </div>
+                            <div class="tp-stat-card">
+                                <div class="k">Ties</div>
+                                <div class="v" style="color:#888;">${ties}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tp-pane" data-pane="news">
+                        <div class="tp-panel">
+                            <h3>Fresh News</h3>
+                            ${newsHtml}
+                            <button class="archive-btn" onclick="document.getElementById('archiveBox').style.display='block'; this.style.display='none';">Show Archived News</button>
+                            <div class="archive-section" id="archiveBox">
+                                <h3>News Archive</h3>
+                                ${archiveHtml}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tp-pane" data-pane="achievements">
+                        <div class="tp-panel">
+                            <h3>Achievements</h3>
+                            ${achHtml}
+                        </div>
+                    </div>
+
+                    <div class="tp-pane" data-pane="winrate">
+                        <div class="tp-panel">
+                            <h3>Winrate</h3>
+                            <div style="font-size:28px;font-weight:bold;color:#FFD700;">${winrate}%</div>
+                            <div style="color:#888;font-size:12px;margin-top:4px;">${wins} wins / ${losses} losses${ties?` / ${ties} ties`:''}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.innerHTML = html;
+
+            // Матчи
+            const matchesCont = document.getElementById('teamMatchesList');
+            if (!teamMatches.length) {
+                matchesCont.innerHTML = '<p class="empty-note">No matches</p>';
+            } else {
+                matchesCont.innerHTML = '';
+                [...teamMatches].reverse().forEach(m => {
+                    const opp = m.team1 === team ? m.team2 : m.team1;
+                    const isWin = (m.winner===1 && m.team1===team) || (m.winner===2 && m.team2===team);
+                    const res = m.winner===0 ? 'T' : isWin ? 'W' : 'L';
+                    const cls = res === 'W' ? 'w' : res === 'L' ? 'l' : 't';
+                    
+                    const div = document.createElement('div');
+                    div.className = 'tp-match';
+                    div.dataset.date = m.date; // Для скролла
+                    div.innerHTML = `<span class="res ${cls}">${res}</span>
+                        <span class="opp">vs ${escapeHtml(opp)}</span>
+                        <span class="score">${escapeHtml(m.score||'?-?')}</span>
+                        <span class="stage">${escapeHtml(formatStage(m.stage||''))}</span>`;
+
+                    const det = document.createElement('div');
+                    det.className = 'tp-match-details';
+                    
+                    let detHtml = '';
+                    
+                    if(m.games) {
+                        detHtml += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">';
+                        m.games.forEach(g => {
+                            const isTeam1 = (m.team1 === team);
+                            const mainKills = isTeam1 ? g.k1 : g.k2;
+                            const oppKills = isTeam1 ? g.k2 : g.k1;
+                            const mainWon = (g.winner === 1 && isTeam1) || (g.winner === 2 && !isTeam1);
+                            const cls1 = mainWon ? 'winner' : 'loser';
+                            const cls2 = mainWon ? 'loser' : 'winner';
+                            detHtml += `<span class="map-score"><span class="${cls1}">${mainKills}</span> : <span class="${cls2}">${oppKills}</span></span>`;
+                        });
+                        detHtml += '</div>';
+                    }
+
+                    if (m.deltas) {
+                        const isTeam1 = m.team1 === team;
+                        const deltaMain = isTeam1 ? m.deltas.team1 : m.deltas.team2;
+                        const deltaOpp = isTeam1 ? m.deltas.team2 : m.deltas.team1;
+                        
+                        const rMainBefore = allRatingsVRS[team] - deltaMain;
+                        const rOppBefore = allRatingsVRS[opp] - deltaOpp;
+                        
+                        // Поменял местами: цифры слева, текст справа
+                        detHtml += `
+                        <div class="vrs-result-block">
+                            <div class="vrs-team-col">
+                                <span class="name">${escapeHtml(team)}</span>
+                                <div class="row"><span class="val">${Math.round(rMainBefore)} VRS</span><span class="label">BEFORE</span></div>
+                                <div class="row result-row"><span class="val ${deltaMain>=0?'plus':'minus'}">${Math.round(allRatingsVRS[team])} VRS (${deltaMain>0?'+':''}${Math.round(deltaMain)})</span><span class="label">RESULT</span></div>
+                            </div>
+                            <div class="vrs-divider">X</div>
+                            <div class="vrs-team-col">
+                                <span class="name">${escapeHtml(opp)}</span>
+                                <div class="row"><span class="val">${Math.round(rOppBefore)} VRS</span><span class="label">BEFORE</span></div>
+                                <div class="row result-row"><span class="val ${deltaOpp>=0?'plus':'minus'}">${Math.round(allRatingsVRS[opp])} VRS (${deltaOpp>0?'+':''}${Math.round(deltaOpp)})</span><span class="label">RESULT</span></div>
+                            </div>
+                        </div>
+                        `;
+                    }
+
+                    det.innerHTML = detHtml;
+                    div.addEventListener('click', () => {
+                        det.style.display = det.style.display === 'flex' ? 'none' : 'flex';
+                    });
+
+                    matchesCont.appendChild(div);
+                    matchesCont.appendChild(det);
+                });
+            }
+
+            renderRatingChart('ratingChart', team, teamMatches, ratingVRS, ratingDLTV);
+        }
+
+        // ====== SVG chart: VRS + DLTV ======
+        function renderRatingChart(svgId, team, teamMatches, currentVRS, currentDLTV) {
+            const svg = document.getElementById(svgId);
+            if (!svg) return;
+            
+            const H = 200;
+            
+            const filtered = [];
+            for (let i = 0; i < teamMatches.length; i++) {
+                const m = teamMatches[i];
+                if (i % 2 === 0 || i === teamMatches.length - 1) {
+                    filtered.push({ date: m.date, match: m });
+                }
+            }
+            filtered.push({ date: new Date().toISOString(), match: null, isCurrent: true });
+
+            if (filtered.length < 2) {
+                svg.innerHTML = `<text x="50%" y="50%" fill="#666" text-anchor="middle" font-size="14">No data</text>`;
+                return;
+            }
+
+            // Восстанавливаем рейтинги назад для графика
+            let vrsRatings = [];
+            let dltvRatings = [];
+            
+            let currentVRSVirtual = currentVRS;
+            let currentDLTVVirtual = currentDLTV;
+
+            for (let i = filtered.length - 1; i >= 0; i--) {
+                const p = filtered[i];
+                if (p.isCurrent) {
+                    vrsRatings[i] = currentVRS;
+                    dltvRatings[i] = currentDLTV;
+                    continue;
+                }
+                const m = p.match;
+                
+                // Для VRS просто вычитаем дельты (они есть в матчах)
+                if (m.deltas) {
+                    currentVRSVirtual -= (m.team1 === team ? m.deltas.team1 : m.deltas.team2);
+                }
+                vrsRatings[i] = currentVRSVirtual;
+                
+                // Для DLTV пересчитываем матч, чтобы получить дельту
+                let mult = DLTV_CONFIG.multipliers.regular;
+                if (m.stage && m.stage.includes("D'or TI")) mult = DLTV_CONFIG.multipliers.dorTI;
+                else if (m.stage && m.stage.includes('TI')) mult = DLTV_CONFIG.multipliers.ti;
+                else if (m.stage && (m.stage.includes('квал') || m.stage.includes('CQ'))) mult = DLTV_CONFIG.multipliers.quals;
+
+                let eloDiff = (allRatingsVRS[m.team2] || 1000) - (allRatingsVRS[m.team1] || 1000);
+                let exp1 = 1 / (1 + Math.pow(10, -eloDiff / 400));
+                let exp2 = 1 - exp1;
+                
+                let actual1 = (m.winner === 1) ? 1 : (m.winner === 0 ? 0.5 : 0);
+                let actual2 = 1 - actual1;
+                let k = 32;
+                let boMod = (m.format === 'BO1') ? DLTV_CONFIG.bo1Weight : 1.0;
+                
+                let winMod = 1.0;
+                if (m.score && DLTV_CONFIG.scoreBonus[m.score]) winMod = DLTV_CONFIG.scoreBonus[m.score];
+                
+                let loseMod = 1.0;
+                if (m.score && DLTV_CONFIG.scorePenalty[m.score]) loseMod = DLTV_CONFIG.scorePenalty[m.score];
+
+                let d1 = k * (actual1 - exp1) * mult * boMod;
+                let d2 = k * (actual2 - exp2) * mult * boMod;
+
+                if (m.winner === 1) { d1 *= winMod; d2 *= loseMod; }
+                else if (m.winner === 2) { d2 *= winMod; d1 *= loseMod; }
+
+                let dltvDelta = (m.team1 === team) ? d1 : d2;
+                currentDLTVVirtual -= dltvDelta;
+                
+                dltvRatings[i] = currentDLTVVirtual;
+            }
+
+            const allVals = [...vrsRatings, ...dltvRatings].filter(v => v !== undefined);
+            const minR = Math.min(...allVals);
+            const maxR = Math.max(...allVals);
+            const padR2 = Math.max(1, (maxR - minR) * 0.1);
+            const yMin = minR - padR2;
+            const yMax = maxR + padR2;
+
+            const minWidth = 800;
+            const pointSpacing = 40;
+            const calcWidth = Math.max(minWidth, filtered.length * pointSpacing + 100);
+            
+            svg.setAttribute('width', calcWidth);
+            svg.setAttribute('height', H);
+            svg.setAttribute('viewBox', `0 0 ${calcWidth} ${H}`);
+
+            const padL = 10, padR = 20, padT = 20, padB = 20;
+            const plotW = calcWidth - padL - padR;
+            const plotH = H - padT - padB;
+
+            const tMin = 0;
+            const tMax = filtered.length - 1;
+            const tSpan = Math.max(1, tMax - tMin);
+
+            const xScale = idx => padL + (idx / tSpan) * plotW;
+            const yScale = r => padT + plotH - ((r - yMin) / (yMax - yMin)) * plotH;
+
+            let pathVRS = '';
+            let pathDLTV = '';
+            filtered.forEach((p, i) => {
+                const x = xScale(i);
+                const yV = yScale(vrsRatings[i]);
+                const yD = yScale(dltvRatings[i]);
+                pathVRS += (i === 0 ? 'M' : 'L') + x + ' ' + yV + ' ';
+                pathDLTV += (i === 0 ? 'M' : 'L') + x + ' ' + yD + ' ';
+            });
+
+            let dotsVRS = '';
+            let dotsDLTV = '';
+            filtered.forEach((p, i) => {
+                const x = xScale(i);
+                const yV = yScale(vrsRatings[i]);
+                const yD = yScale(dltvRatings[i]);
+                // Добавляем data-атрибуты для тултипа
+                dotsVRS += `<circle class="chart-dot" data-idx="${i}" data-type="vrs" cx="${x}" cy="${yV}" r="3" fill="#e8891a" stroke="#0a0a0a" stroke-width="1" style="cursor:pointer;"/>`;
+                dotsDLTV += `<circle class="chart-dot" data-idx="${i}" data-type="dltv" cx="${x}" cy="${yD}" r="3" fill="#3b9cf0" stroke="#0a0a0a" stroke-width="1" style="cursor:pointer;"/>`;
+            });
+
+            svg.innerHTML = `
+                <path d="${pathVRS}" fill="none" stroke="#e8891a" stroke-width="2"/>
+                <path d="${pathDLTV}" fill="none" stroke="#3b9cf0" stroke-width="2"/>
+                ${dotsVRS}
+                ${dotsDLTV}
+            `;
+
+            const yAxis = document.getElementById('chartYAxis');
+            if (yAxis) {
+                let ticksHtml = '';
+                const yTicks = 5;
+                for (let i = 0; i <= yTicks; i++) {
+                    const val = yMax - (yMax - yMin) * (i / yTicks);
+                    ticksHtml += `<span>${Math.round(val)}</span>`;
+                }
+                yAxis.innerHTML = ticksHtml;
+            }
+
+            const scrollContainer = document.getElementById('chartScrollContainer');
+            if (scrollContainer) {
+                scrollContainer.scrollLeft = scrollContainer.scrollWidth;
+            }
+
+            // Тултипы
+            const tooltip = document.getElementById('chartTooltip');
+            svg.querySelectorAll('.chart-dot').forEach(circle => {
+                circle.addEventListener('mouseenter', (e) => {
+                    const idx = parseInt(circle.getAttribute('data-idx'), 10);
+                    const p = filtered[idx];
+                    if (!p) return;
+                    
+                    let content = '';
+                    if (p.isCurrent) {
+                        content = `<b>Current</b><br>VRS: ${Math.round(vrsRatings[idx])}<br>DLTV: ${Math.round(dltvRatings[idx])}`;
+                    } else {
+                        const m = p.match;
+                        const opp = m.team1 === team ? m.team2 : m.team1;
+                        const isWin = (m.winner===1 && m.team1===team) || (m.winner===2 && m.team2===team);
+                        const res = m.winner===0 ? 'Tie' : isWin ? 'Win' : 'Loss';
+                        content = `<b>vs ${escapeHtml(opp)}</b><br>${res} (${m.score})<br>VRS: ${Math.round(vrsRatings[idx])}<br>DLTV: ${Math.round(dltvRatings[idx])}`;
+                    }
+                    tooltip.innerHTML = content;
+                    tooltip.style.display = 'block';
+                });
+                circle.addEventListener('mousemove', (e) => {
+                    tooltip.style.left = (e.clientX + 12) + 'px';
+                    tooltip.style.top = (e.clientY - 10) + 'px';
+                });
+                circle.addEventListener('mouseleave', () => {
+                    tooltip.style.display = 'none';
+                });
+            });
         }
 
         loadData(); setInterval(loadData, 60000);

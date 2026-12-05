@@ -109,7 +109,7 @@
 
         /* Rating Switch */
         .rating-switch {
-            display: flex; gap: 10px; margin-bottom: 20px; justify-content: center;
+            display: flex; gap: 10px; margin-bottom: 20px; justify-content: center; align-items: center;
         }
         .rating-switch button {
             padding: 10px 20px; border-radius: 6px; border: 1px solid #333;
@@ -458,36 +458,22 @@
     <script>
         // ====== DLTV CONFIG ======
         const DLTV_CONFIG = {
-            maxPoints: 3000, // Повышено до 3000
+            maxPoints: 1000,
             baseStart: 1000,
-            multipliers: {
-                dorTI: 2.5,
-                ti: 1.5,
-                quals: 0.75,
-                regular: 1.0
-            },
-            scoreBonus: {
-                '2-0': 1.25,
-                '3-0': 1.25,
-                '3-1': 1.12,
-                '2-1': 1.00,
-                '3-2': 1.00
-            },
-            scorePenalty: {
-                '1-2': 0.80,
-                '2-3': 0.80
-            },
+            multipliers: { dorTI: 2.5, ti: 1.5, quals: 0.75, regular: 1.0 },
+            scoreBonus: { '2-0': 1.25, '3-0': 1.25, '3-1': 1.12, '2-1': 1.00, '3-2': 1.00 },
+            scorePenalty: { '1-2': 0.80, '2-3': 0.80 },
             bo1Weight: 0.7,
-            decay: {
-                dorTI: 0.85,
-                ti: 0.65
-            }
+            decay: { dorTI: 0.85, ti: 0.65 }
         };
 
-        let currentRatingType = 'dltv'; // 'dltv' | 'vrs'
+        let currentRatingType = 'dltv';
         let allRatingsVRS = {}, allRatingsDLTV = {}, allHistory = [], championsData = { TI: {}, "D'or TI": {} };
         let currentTeamTab = 'info';
         let currentTeamName = '';
+        
+        let previousVRS = null;
+        let previousDLTV = null;
 
         // ====== View switching ======
         function switchRating(type) {
@@ -506,7 +492,7 @@
                 pointsHeader.textContent = 'DLTV pts';
                 ratingPanelTitle.textContent = 'DLTV Ranking';
                 vrsLegend.style.display = 'none';
-                renderRanking(allRatingsDLTV, null);
+                renderRanking(allRatingsDLTV, previousDLTV);
             } else {
                 btnVrs.classList.add('active');
                 btnDltv.classList.remove('active');
@@ -514,7 +500,7 @@
                 pointsHeader.textContent = 'VRS';
                 ratingPanelTitle.textContent = 'VRS Ranking';
                 vrsLegend.style.display = 'flex';
-                renderRanking(allRatingsVRS, null);
+                renderRanking(allRatingsVRS, previousVRS);
             }
             document.title = mainTitle.textContent;
         }
@@ -529,7 +515,6 @@
             
             if (targetMatchDate) {
                 switchTeamTab('matches');
-                // Прокрутка к нужному матчу (если нужно)
                 setTimeout(() => {
                     const matchEls = document.querySelectorAll('.tp-match');
                     matchEls.forEach(el => {
@@ -599,7 +584,9 @@
             Object.keys(allRatingsVRS).forEach(t => baseScores[t] = DLTV_CONFIG.baseStart);
             
             let sortedMatches = [...allHistory].sort((a,b) => new Date(a.date) - new Date(b.date));
-            let matchDeltas = [];
+            
+            let winStreaks = {};
+            let lossStreaks = {};
 
             sortedMatches.forEach(m => {
                 let mult = DLTV_CONFIG.multipliers.regular;
@@ -607,15 +594,6 @@
                 else if (m.stage && m.stage.includes('TI')) mult = DLTV_CONFIG.multipliers.ti;
                 else if (m.stage && (m.stage.includes('квал') || m.stage.includes('CQ'))) mult = DLTV_CONFIG.multipliers.quals;
 
-                let scoreMod = 1.0;
-                if (m.score && DLTV_CONFIG.scoreBonus[m.score]) scoreMod = DLTV_CONFIG.scoreBonus[m.score];
-                else if (m.score && DLTV_CONFIG.scorePenalty[m.score]) scoreMod = DLTV_CONFIG.scorePenalty[m.score]; // Штраф для проигравшего
-                
-                // Внимание: штраф применяется к дельте проигравшего, а бонус - к победителю.
-                // Для упрощения мы применяем scoreMod к обоим, но в реальной модели лучше разделять.
-                // Здесь делаем так: победитель получает scoreBonus, проигравший - scorePenalty (если есть).
-                // Но в коде выше мы применяем scoreBonus к обоим. Исправим:
-                
                 let actual1 = (m.winner === 1) ? 1 : (m.winner === 0 ? 0.5 : 0);
                 let actual2 = 1 - actual1;
                 
@@ -626,35 +604,54 @@
                 let k = 32;
                 let boMod = (m.format === 'BO1') ? DLTV_CONFIG.bo1Weight : 1.0;
                 
-                // Модификатор для победителя
                 let winMod = 1.0;
                 if (m.score && DLTV_CONFIG.scoreBonus[m.score]) winMod = DLTV_CONFIG.scoreBonus[m.score];
                 
-                // Модификатор для проигравшего
                 let loseMod = 1.0;
                 if (m.score && DLTV_CONFIG.scorePenalty[m.score]) loseMod = DLTV_CONFIG.scorePenalty[m.score];
 
                 let d1 = k * (actual1 - exp1) * mult * boMod;
                 let d2 = k * (actual2 - exp2) * mult * boMod;
 
+                if (m.winner === 1) {
+                    let streak = (winStreaks[m.team1] || 0) + 1;
+                    if (streak >= 2) d1 *= (1 + (streak - 1) * 0.1);
+                    if ((lossStreaks[m.team1] || 0) >= 2) d1 *= 1.15;
+                    winStreaks[m.team1] = streak;
+                    lossStreaks[m.team1] = 0;
+                } else if (m.winner === 2) {
+                    let streak = (winStreaks[m.team2] || 0) + 1;
+                    if (streak >= 2) d2 *= (1 + (streak - 1) * 0.1);
+                    if ((lossStreaks[m.team2] || 0) >= 2) d2 *= 1.15;
+                    winStreaks[m.team2] = streak;
+                    lossStreaks[m.team2] = 0;
+                }
+
                 if (m.winner === 1) { d1 *= winMod; d2 *= loseMod; }
                 else if (m.winner === 2) { d2 *= winMod; d1 *= loseMod; }
-                else { d1 *= 1.0; d2 *= 1.0; } // Ничья
+
+                if (m.winner === 1) {
+                    winStreaks[m.team1] = (winStreaks[m.team1] || 0) + 1;
+                    lossStreaks[m.team1] = 0;
+                    winStreaks[m.team2] = 0;
+                    lossStreaks[m.team2] = (lossStreaks[m.team2] || 0) + 1;
+                } else if (m.winner === 2) {
+                    winStreaks[m.team2] = (winStreaks[m.team2] || 0) + 1;
+                    lossStreaks[m.team2] = 0;
+                    winStreaks[m.team1] = 0;
+                    lossStreaks[m.team1] = (lossStreaks[m.team1] || 0) + 1;
+                }
 
                 if (baseScores[m.team1] !== undefined) baseScores[m.team1] += d1;
                 if (baseScores[m.team2] !== undefined) baseScores[m.team2] += d2;
-
-                matchDeltas.push({ date: m.date, team1: m.team1, team2: m.team2, d1: d1, d2: d2 });
             });
 
             let maxScore = -Infinity;
             Object.values(baseScores).forEach(s => { if (s > maxScore) maxScore = s; });
             
-            // Защита от отрицательных значений перед масштабированием
             let minScore = Infinity;
             Object.values(baseScores).forEach(s => { if (s < minScore) minScore = s; });
             if (minScore < 0) {
-                // Сдвигаем все очки так, чтобы минимум был 0, если есть отрицательные
                 const shift = -minScore;
                 Object.keys(baseScores).forEach(t => baseScores[t] += shift);
                 maxScore = -Infinity;
@@ -664,10 +661,10 @@
             let scale = DLTV_CONFIG.maxPoints / maxScore;
             let finalDLTV = {};
             Object.keys(baseScores).forEach(t => {
-                finalDLTV[t] = Math.max(0, Math.round(baseScores[t] * scale)); // Убираем отрицательные значения
+                finalDLTV[t] = Math.max(0, Math.round(baseScores[t] * scale));
             });
 
-            return { ratings: finalDLTV, matchDeltas };
+            return { ratings: finalDLTV };
         }
 
         // ====== Data loading ======
@@ -678,16 +675,33 @@
                 
                 const h = await fetch('match_history.json');
                 allHistory = await h.json();
+                allHistory.sort((a,b) => new Date(a.date) - new Date(b.date));
 
-                const dltvResult = calcDLTV();
-                allRatingsDLTV = dltvResult.ratings;
+                // Используем готовый рейтинг DLTV из файла vrs_ratings.json
+                // Если его там нет, считаем сами
+                if (allRatingsVRS.dltv) {
+                    allRatingsDLTV = allRatingsVRS.dltv;
+                } else {
+                    const dltvResult = calcDLTV();
+                    allRatingsDLTV = dltvResult.ratings;
+                }
 
                 try {
                     const c = await fetch('champions.json');
                     if (c.ok) championsData = await c.json();
                 } catch {}
 
-                renderRanking(currentRatingType === 'dltv' ? allRatingsDLTV : allRatingsVRS, null);
+                try {
+                    const vp = await fetch('vrs_previous.json');
+                    if (vp.ok) previousVRS = await vp.json();
+                } catch {}
+                
+                try {
+                    const dp = await fetch('dltv_previous.json');
+                    if (dp.ok) previousDLTV = await dp.json();
+                } catch {}
+
+                renderRanking(currentRatingType === 'dltv' ? allRatingsDLTV : allRatingsVRS, currentRatingType === 'dltv' ? previousDLTV : previousVRS);
                 renderHistory(allHistory);
                 populateTeams();
                 renderRecords();
@@ -732,10 +746,26 @@
 
         function renderRanking(ratings, previous) {
             const sorted = Object.entries(ratings).sort((a,b) => b[1]-a[1]);
+            let prevPos = {};
+            if (previous) {
+                const prevSorted = Object.entries(previous).sort((a,b) => b[1]-a[1]);
+                prevSorted.forEach(([team, _], idx) => prevPos[team] = idx+1);
+            }
+            
             const tbody = document.querySelector('#rankingTable tbody');
             tbody.innerHTML = '';
             sorted.forEach(([team, pts], idx) => {
                 const pos = idx+1;
+                let ch = '';
+                if (previous && prevPos[team]) {
+                    const diff = prevPos[team] - pos;
+                    if(diff > 0) ch = `<span class="change-up">▲${diff}</span>`;
+                    else if(diff < 0) ch = `<span class="change-down">▼${Math.abs(diff)}</span>`;
+                    else ch = '<span class="change-same">—</span>';
+                } else {
+                    ch = '<span class="change-same">—</span>';
+                }
+
                 const row = document.createElement('tr');
                 if (currentRatingType === 'vrs') {
                     if(pos<=8) row.className='gold'; else if(pos<=24) row.className='black'; else row.className='grey';
@@ -749,7 +779,7 @@
                 }
                 const color = (currentRatingType === 'vrs' && pos<=8) ? '#FFD700' : '';
                 const logoHtml = teamWithLogo(team, color);
-                row.innerHTML = `<td class="pos">${pos}</td><td class="team" style="cursor:pointer;" onclick="window.openTeam('${team.replace(/'/g, "\\'")}')">${logoHtml}${streakHtml}</td><td class="points">${Math.round(pts)}</td><td class="change">—</td>`;
+                row.innerHTML = `<td class="pos">${pos}</td><td class="team" style="cursor:pointer;" onclick="window.openTeam('${team.replace(/'/g, "\\'")}')">${logoHtml}${streakHtml}</td><td class="points">${Math.round(pts)}</td><td class="change">${ch}</td>`;
                 tbody.appendChild(row);
             });
         }
@@ -974,7 +1004,6 @@
             const tiList = Object.entries(ti).sort((a,b) => b[1] - a[1]);
             const dorList = Object.entries(dor).sort((a,b) => b[1] - a[1]);
 
-            // Platinum: TI = 1pt, D'or TI = 2pt
             const platinum = tiList.map(([team, tiCount]) => {
                 const dorCount = dor[team] || 0;
                 return { team, points: (tiCount * 1) + (dorCount * 2), tiCount, dorCount };
@@ -1057,7 +1086,6 @@
             let archiveNews = [];
             const totalMatches = teamMatches.length;
 
-            // 1. Апсеты/Апсет-поражения
             teamMatches.forEach((m, idx) => {
                 const matchesLeft = totalMatches - idx;
                 const opp = m.team1 === team ? m.team2 : m.team1;
@@ -1094,7 +1122,6 @@
                 }
             });
 
-            // 2. Серии
             let currentWinStreak = 0;
             let currentLossStreak = 0;
             for (let i = 0; i < teamMatches.length; i++) {
@@ -1149,7 +1176,6 @@
                 }
             }
 
-            // 3. Титулы
             teamMatches.forEach((m, idx) => {
                 const matchesLeft = totalMatches - idx;
                 const isTI = m.stage && m.stage.includes('TI') && !m.stage.includes('D\'or');
@@ -1193,7 +1219,6 @@
                 }
             });
 
-            // 4. Топ-1
             const currentTop1VRS = sortedVRS[0][0];
             const currentTop1DLTV = sortedDLTV[0][0];
             if (currentTop1VRS === team || currentTop1DLTV === team) {
@@ -1228,7 +1253,6 @@
                 newsHtml = '<p class="empty-note">No fresh news about the team yet.</p>';
             } else {
                 freshNews.forEach(n => {
-                    // Клик по новости с матчем открывает матч в профиле команды (через data-date)
                     const clickAttr = n.match ? `onclick="openTeam('${team}', '${n.match.date}')"` : '';
                     newsHtml += `<div class="news-item ${n.match?'clickable':''}" ${clickAttr}><span class="news-text">${n.text}</span></div>`;
                 });
@@ -1281,8 +1305,8 @@
                 <div class="tp-tabs">
                     <div class="tp-tab active" data-tab="info" onclick="switchTeamTab('info')">Info</div>
                     <div class="tp-tab" data-tab="matches" onclick="switchTeamTab('matches')">Matches</div>
-                    <div class="tp-tab" data-tab="stats" onclick="switchTeamTab('stats')">Stats</div>
                     <div class="tp-tab" data-tab="news" onclick="switchTeamTab('news')">News</div>
+                    <div class="tp-tab" data-tab="stats" onclick="switchTeamTab('stats')">Stats</div>
                     <div class="tp-tab" data-tab="achievements" onclick="switchTeamTab('achievements')">Achievements</div>
                     <div class="tp-tab" data-tab="winrate" onclick="switchTeamTab('winrate')">Winrate</div>
                 </div>
@@ -1311,6 +1335,18 @@
                         </div>
                     </div>
 
+                    <div class="tp-pane" data-pane="news">
+                        <div class="tp-panel">
+                            <h3>Fresh News</h3>
+                            ${newsHtml}
+                            <button class="archive-btn" onclick="document.getElementById('archiveBox').style.display='block'; this.style.display='none';">Show Archived News</button>
+                            <div class="archive-section" id="archiveBox">
+                                <h3>News Archive</h3>
+                                ${archiveHtml}
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="tp-pane" data-pane="stats">
                         <div class="tp-stats-grid">
                             <div class="tp-stat-card">
@@ -1328,18 +1364,6 @@
                             <div class="tp-stat-card">
                                 <div class="k">Ties</div>
                                 <div class="v" style="color:#888;">${ties}</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="tp-pane" data-pane="news">
-                        <div class="tp-panel">
-                            <h3>Fresh News</h3>
-                            ${newsHtml}
-                            <button class="archive-btn" onclick="document.getElementById('archiveBox').style.display='block'; this.style.display='none';">Show Archived News</button>
-                            <div class="archive-section" id="archiveBox">
-                                <h3>News Archive</h3>
-                                ${archiveHtml}
                             </div>
                         </div>
                     </div>
@@ -1362,7 +1386,6 @@
             `;
             container.innerHTML = html;
 
-            // Матчи
             const matchesCont = document.getElementById('teamMatchesList');
             if (!teamMatches.length) {
                 matchesCont.innerHTML = '<p class="empty-note">No matches</p>';
@@ -1376,7 +1399,7 @@
                     
                     const div = document.createElement('div');
                     div.className = 'tp-match';
-                    div.dataset.date = m.date; // Для скролла
+                    div.dataset.date = m.date;
                     div.innerHTML = `<span class="res ${cls}">${res}</span>
                         <span class="opp">vs ${escapeHtml(opp)}</span>
                         <span class="score">${escapeHtml(m.score||'?-?')}</span>
@@ -1409,7 +1432,6 @@
                         const rMainBefore = allRatingsVRS[team] - deltaMain;
                         const rOppBefore = allRatingsVRS[opp] - deltaOpp;
                         
-                        // Поменял местами: цифры слева, текст справа
                         detHtml += `
                         <div class="vrs-result-block">
                             <div class="vrs-team-col">
@@ -1461,7 +1483,6 @@
                 return;
             }
 
-            // Восстанавливаем рейтинги назад для графика
             let vrsRatings = [];
             let dltvRatings = [];
             
@@ -1477,13 +1498,11 @@
                 }
                 const m = p.match;
                 
-                // Для VRS просто вычитаем дельты (они есть в матчах)
                 if (m.deltas) {
                     currentVRSVirtual -= (m.team1 === team ? m.deltas.team1 : m.deltas.team2);
                 }
                 vrsRatings[i] = currentVRSVirtual;
                 
-                // Для DLTV пересчитываем матч, чтобы получить дельту
                 let mult = DLTV_CONFIG.multipliers.regular;
                 if (m.stage && m.stage.includes("D'or TI")) mult = DLTV_CONFIG.multipliers.dorTI;
                 else if (m.stage && m.stage.includes('TI')) mult = DLTV_CONFIG.multipliers.ti;
@@ -1558,7 +1577,6 @@
                 const x = xScale(i);
                 const yV = yScale(vrsRatings[i]);
                 const yD = yScale(dltvRatings[i]);
-                // Добавляем data-атрибуты для тултипа
                 dotsVRS += `<circle class="chart-dot" data-idx="${i}" data-type="vrs" cx="${x}" cy="${yV}" r="3" fill="#e8891a" stroke="#0a0a0a" stroke-width="1" style="cursor:pointer;"/>`;
                 dotsDLTV += `<circle class="chart-dot" data-idx="${i}" data-type="dltv" cx="${x}" cy="${yD}" r="3" fill="#3b9cf0" stroke="#0a0a0a" stroke-width="1" style="cursor:pointer;"/>`;
             });
@@ -1586,7 +1604,6 @@
                 scrollContainer.scrollLeft = scrollContainer.scrollWidth;
             }
 
-            // Тултипы
             const tooltip = document.getElementById('chartTooltip');
             svg.querySelectorAll('.chart-dot').forEach(circle => {
                 circle.addEventListener('mouseenter', (e) => {
