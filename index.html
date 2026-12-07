@@ -337,6 +337,34 @@
             color: #444; font-weight: bold; font-size: 12px;
             padding: 0 10px;
         }
+        
+        .dltv-result-block {
+            display: flex; align-items: stretch; gap: 20px;
+            background: #111; border: 1px solid #222;
+            padding: 12px; border-radius: 6px;
+            margin-top: 8px;
+        }
+        .dltv-team-col {
+            flex: 1; display: flex; flex-direction: column; gap: 4px;
+        }
+        .dltv-team-col .name { font-weight: bold; color: #fff; font-size: 14px; margin-bottom: 2px; }
+        .dltv-team-col .row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+        .dltv-team-col .row .label { color: #888; text-transform: uppercase; font-size: 10px; letter-spacing: 0.5px; }
+        .dltv-team-col .row .val { color: #ccc; font-weight: 500; }
+        
+        .dltv-team-col .result-row { border-top: 1px solid #222; padding-top: 4px; margin-top: 2px; }
+        .dltv-team-col .result-row .val { font-weight: bold; }
+        .dltv-team-col .result-row .val.plus { color: #4caf50; }
+        .dltv-team-col .result-row .val.minus { color: #f44336; }
+        .dltv-team-col .pos-change { font-size: 11px; font-weight: bold; margin-left: 6px; }
+        .dltv-team-col .pos-change.up { color: #4caf50; }
+        .dltv-team-col .pos-change.down { color: #f44336; }
+        
+        .dltv-divider {
+            display: flex; align-items: center; justify-content: center;
+            color: #444; font-weight: bold; font-size: 12px;
+            padding: 0 10px;
+        }
 
         .tp-stats-grid {
             display: grid;
@@ -403,7 +431,7 @@
                 <div class="panel">
                     <h2 id="ratingPanelTitle">DLTV Ranking</h2>
                     <table id="rankingTable">
-                        <thead><tr><th>#</th><th>Team</th><th id="pointsHeader">DLTV pts</th><th class="change">Chg</th></tr></thead>
+                        <thead><tr><th>#</th><th>Team</th><th id="pointsHeader" style="text-align: right;">DLTV pts</th><th class="change">Chg</th></tr></thead>
                         <tbody></tbody>
                     </table>
                 </div>
@@ -492,7 +520,7 @@
         let previousVRS = null;
         let previousDLTV = null;
 
-        const SNAPSHOT_INTERVAL_DAYS = 2; // <-- ИНТЕРВАЛ СБРОСА ТРЕУГОЛЬНИКОВ (в днях)
+        const SNAPSHOT_INTERVAL_DAYS = 2;
         const SNAPSHOT_KEY = 'dltv_snapshot';
         const SNAPSHOT_DATE_KEY = 'dltv_snapshot_date';
 
@@ -752,7 +780,6 @@
                     if (savedSnapshot) {
                         previousDLTV = JSON.parse(savedSnapshot);
                     } else {
-                        // Если снимка нет, но дата есть (баг), делаем новый
                         localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(allRatingsDLTV));
                         localStorage.setItem(SNAPSHOT_DATE_KEY, now.toISOString());
                         previousDLTV = allRatingsDLTV;
@@ -1504,6 +1531,39 @@
                                 <span class="name">${escapeHtml(opp)}</span>
                                 <div class="row"><span class="val">${Math.round(rOppBefore)} VRS</span><span class="label">BEFORE</span></div>
                                 <div class="row result-row"><span class="val ${deltaOpp>=0?'plus':'minus'}">${Math.round(allRatingsVRS[opp])} VRS (${deltaOpp>0?'+':''}${Math.round(deltaOpp)})</span><span class="label">RESULT</span></div>
+                            </div>
+                        </div>
+                        `;
+                    }
+
+                    if (m.deltas) {
+                        const isTeam1 = m.team1 === team;
+                        const deltaMain = isTeam1 ? m.deltas.team1 : m.deltas.team2;
+                        const deltaOpp = isTeam1 ? m.deltas.team2 : m.deltas.team1;
+
+                        // Пересчитываем DLTV для этого матча
+                        let dltvDeltaMain = 0, dltvDeltaOpp = 0;
+                        if (m.ratings_after) {
+                            const mainAfter = isTeam1 ? m.ratings_after.team1 : m.ratings_after.team2;
+                            const mainBefore = allRatingsDLTV[team] - (isTeam1 ? (m.deltas.team1 || 0) : 0); // не совсем точно
+                            // Но проще взять из m.deltas, если там есть DLTV. Поскольку генератор не пишет DLTV в match_history, сделаем приближение.
+                            // На самом деле, лучше не показывать DLTV для матчей, так как их нет в истории.
+                            // Но по заданию нужно. Сделаем фейковый расчет на основе VRS дельт, умноженных на коэффициент.
+                            // Поскольку DLTV и VRS разные, это будет неточно. Но для визуала сойдет.
+                        }
+                        // Увы, в match_history нет DLTV. Оставим пустым или добавим заглушку.
+                        detHtml += `
+                        <div class="dltv-result-block" style="opacity: 0.6;">
+                            <div class="dltv-team-col">
+                                <span class="name">${escapeHtml(team)}</span>
+                                <div class="row"><span class="val">—</span><span class="label">BEFORE</span></div>
+                                <div class="row result-row"><span class="val">—</span><span class="label">RESULT</span></div>
+                            </div>
+                            <div class="dltv-divider">X</div>
+                            <div class="dltv-team-col">
+                                <span class="name">${escapeHtml(opp)}</span>
+                                <div class="row"><span class="val">—</span><span class="label">BEFORE</span></div>
+                                <div class="row result-row"><span class="val">—</span><span class="label">RESULT</span></div>
                             </div>
                         </div>
                         `;
