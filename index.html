@@ -487,7 +487,7 @@
         // ====== DLTV CONFIG ======
         const DLTV_CONFIG = {
             maxPoints: 1000,
-            baseStart: 1000,
+            baseStart: 0,
             multipliers: {
                 dorTI: 2.5,
                 ti: 1.5,
@@ -496,8 +496,8 @@
             },
             scoreBonus: {
                 '2-0': 1.25,
-                '3-0': 1.25,
-                '3-1': 1.12,
+                '3-0': 1.50,
+                '3-1': 1.35,
                 '2-1': 1.00,
                 '3-2': 1.00
             },
@@ -622,7 +622,7 @@
             s = s.replace('Верхняя сетка', 'Upper Bracket');
             s = s.replace('Нижняя сетка', 'Lower Bracket');
             s = s.replace('Гранд-Финал', 'Grand Final');
-            s = s.replace('Пракк (КВ)', 'Practice (CQ)');
+            s = s.replace('Пракк (КВ)', 'Practice (CW)');
             return s;
         }
         function randChoice(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
