@@ -492,6 +492,10 @@
         let previousVRS = null;
         let previousDLTV = null;
 
+        const SNAPSHOT_INTERVAL_DAYS = 2; // <-- ИНТЕРВАЛ СБРОСА ТРЕУГОЛЬНИКОВ (в днях)
+        const SNAPSHOT_KEY = 'dltv_snapshot';
+        const SNAPSHOT_DATE_KEY = 'dltv_snapshot_date';
+
         // ====== View switching ======
         function switchRating(type) {
             currentRatingType = type;
@@ -723,6 +727,37 @@
                     const dp = await fetch('dltv_previous.json');
                     if (dp.ok) previousDLTV = await dp.json();
                 } catch {}
+
+                // АВТОСБРОС ТРЕУГОЛЬНИКОВ РАЗ В 2 ДНЯ
+                const now = new Date();
+                const lastSnapshotDateStr = localStorage.getItem(SNAPSHOT_DATE_KEY);
+                let needNewSnapshot = false;
+
+                if (!lastSnapshotDateStr) {
+                    needNewSnapshot = true;
+                } else {
+                    const lastSnapshotDate = new Date(lastSnapshotDateStr);
+                    const diffDays = (now - lastSnapshotDate) / (1000 * 60 * 60 * 24);
+                    if (diffDays >= SNAPSHOT_INTERVAL_DAYS) {
+                        needNewSnapshot = true;
+                    }
+                }
+
+                if (needNewSnapshot) {
+                    localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(allRatingsDLTV));
+                    localStorage.setItem(SNAPSHOT_DATE_KEY, now.toISOString());
+                    previousDLTV = allRatingsDLTV;
+                } else {
+                    const savedSnapshot = localStorage.getItem(SNAPSHOT_KEY);
+                    if (savedSnapshot) {
+                        previousDLTV = JSON.parse(savedSnapshot);
+                    } else {
+                        // Если снимка нет, но дата есть (баг), делаем новый
+                        localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(allRatingsDLTV));
+                        localStorage.setItem(SNAPSHOT_DATE_KEY, now.toISOString());
+                        previousDLTV = allRatingsDLTV;
+                    }
+                }
 
                 renderRanking(currentRatingType === 'dltv' ? allRatingsDLTV : allRatingsVRS, currentRatingType === 'dltv' ? previousDLTV : previousVRS);
                 renderHistory(allHistory);
