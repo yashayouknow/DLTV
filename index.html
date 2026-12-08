@@ -487,7 +487,7 @@
         // ====== DLTV CONFIG ======
         const DLTV_CONFIG = {
             maxPoints: 1000,
-            baseStart: 0,
+            baseStart: 1000,
             multipliers: {
                 dorTI: 2.5,
                 ti: 1.5,
@@ -496,8 +496,8 @@
             },
             scoreBonus: {
                 '2-0': 1.25,
-                '3-0': 1.50,
-                '3-1': 1.35,
+                '3-0': 1.25,
+                '3-1': 1.12,
                 '2-1': 1.00,
                 '3-2': 1.00
             },
@@ -622,7 +622,7 @@
             s = s.replace('Верхняя сетка', 'Upper Bracket');
             s = s.replace('Нижняя сетка', 'Lower Bracket');
             s = s.replace('Гранд-Финал', 'Grand Final');
-            s = s.replace('Пракк (КВ)', 'Practice (CW)');
+            s = s.replace('Пракк (КВ)', 'Practice (CQ)');
             return s;
         }
         function randChoice(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
@@ -946,25 +946,42 @@
                 document.getElementById('predictorOutput').innerHTML = '<span style="color:#f44;">Select two different teams</span>';
                 return;
             }
-            
-            const useDLTV = currentRatingType === 'dltv';
-            const ratings = useDLTV ? allRatingsDLTV : allRatingsVRS;
-            const label = useDLTV ? 'DLTV pts' : 'VRS';
-            
-            const r1 = ratings[t1] || (useDLTV ? 1000 : 1500);
-            const r2 = ratings[t2] || (useDLTV ? 1000 : 1500);
-            
-            const exp1 = 1 / (1 + Math.pow(10, (r2 - r1) / 400));
-            const exp2 = 1 - exp1;
+
+            // Данные для прогноза
+            const r1_vrs = allRatingsVRS[t1] || 1500;
+            const r2_vrs = allRatingsVRS[t2] || 1500;
+            const r1_dltv = allRatingsDLTV[t1] || 1000;
+            const r2_dltv = allRatingsDLTV[t2] || 1000;
+
+            // 1. H2H (75%)
+            const h2h_matches = allHistory.filter(m => (m.team1 === t1 && m.team2 === t2) || (m.team1 === t2 && m.team2 === t1));
+            let w1_h2h = 0;
+            let w2_h2h = 0;
+            h2h_matches.forEach(m => {
+                if ((m.winner === 1 && m.team1 === t1) || (m.winner === 2 && m.team2 === t1)) w1_h2h++;
+                else if ((m.winner === 1 && m.team1 === t2) || (m.winner === 2 && m.team2 === t2)) w2_h2h++;
+            });
+            const total_h2h = w1_h2h + w2_h2h;
+            const h2h_p1 = total_h2h === 0 ? 0.5 : w1_h2h / total_h2h;
+
+            // 2. DLTV pts (15%)
+            const elo_dltv_1 = 1 / (1 + Math.pow(10, (r2_dltv - r1_dltv) / 400));
+
+            // 3. VRS pts (10%)
+            const elo_vrs_1 = 1 / (1 + Math.pow(10, (r2_vrs - r1_vrs) / 400));
+
+            // Итоговый шанс для команды 1
+            const final_p1 = 0.75 * h2h_p1 + 0.15 * elo_dltv_1 + 0.10 * elo_vrs_1;
+            const final_p2 = 1 - final_p1;
 
             let html = `
-                <div>Prediction (${label} based): <b>${t1}</b> vs <b>${t2}</b></div>
+                <div>Prediction (Based on H2H, DLTV, VRS): <b>${t1}</b> vs <b>${t2}</b></div>
                 <div style="margin-top:8px; display:flex; justify-content:space-between; font-size:15px;">
-                    <span>${t1}: <b style="color:#4caf50;">${Math.round(exp1*100)}%</b></span>
-                    <span>${t2}: <b style="color:#4caf50;">${Math.round(exp2*100)}%</b></span>
+                    <span>${t1}: <b style="color:#4caf50;">${Math.round(final_p1*100)}%</b></span>
+                    <span>${t2}: <b style="color:#4caf50;">${Math.round(final_p2*100)}%</b></span>
                 </div>
                 <div style="margin-top:4px; font-size:12px; color:#888;">
-                    Rating diff: ${Math.round(Math.abs(r1 - r2))} ${label}
+                    H2H: ${w1_h2h}W - ${w2_h2h}L (влияние 75%) | DLTV: ${r1_dltv} vs ${r2_dltv} (15%) | VRS: ${r1_vrs} vs ${r2_vrs} (10%)
                 </div>
             `;
 
