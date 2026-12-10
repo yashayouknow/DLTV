@@ -101310,5 +101310,285 @@
                 "k2": 33
             }
         ]
+    },
+    {
+        "date": "2026-12-11T02:17:56.051059",
+        "team1": "The One",
+        "team2": "GOSH (P)",
+        "winner": 1,
+        "score": "2-0",
+        "format": "BO3",
+        "stage": "Финальный этап D'or TI - Верхняя сетка (x1.8)",
+        "deltas": {
+            "team1": 13,
+            "team2": -9
+        },
+        "games": [
+            {
+                "winner": 1,
+                "k1": 20,
+                "k2": 2
+            },
+            {
+                "winner": 1,
+                "k1": 30,
+                "k2": 27
+            }
+        ]
+    },
+    {
+        "date": "2026-12-11T02:18:12.786097",
+        "team1": "beastcoast",
+        "team2": "ex-lapared",
+        "winner": 2,
+        "score": "0-2",
+        "format": "BO3",
+        "stage": "Финальный этап D'or TI - Верхняя сетка (x1.8)",
+        "deltas": {
+            "team1": -12,
+            "team2": 18
+        },
+        "games": [
+            {
+                "winner": 2,
+                "k1": 8,
+                "k2": 35
+            },
+            {
+                "winner": 2,
+                "k1": 0,
+                "k2": 22
+            }
+        ]
+    },
+    {
+        "date": "2026-12-11T02:18:42.053772",
+        "team1": "Team BKing",
+        "team2": "MayBe",
+        "winner": 1,
+        "score": "2-1",
+        "format": "BO3",
+        "stage": "Финальный этап D'or TI - Нижняя сетка (x1.3)",
+        "deltas": {
+            "team1": 19,
+            "team2": -17
+        },
+        "games": [
+            {
+                "winner": 2,
+                "k1": 14,
+                "k2": 30
+            },
+            {
+                "winner": 1,
+                "k1": 28,
+                "k2": 9
+            },
+            {
+                "winner": 1,
+                "k1": 37,
+                "k2": 2
+            }
+        ]
+    },
+    {
+        "date": "2026-12-11T02:18:59.103776",
+        "team1": "Paris Saint-Germain (L)",
+        "team2": "Vitality (N)",
+        "winner": 1,
+        "score": "2-0",
+        "format": "BO3",
+        "stage": "Финальный этап D'or TI - Нижняя сетка (x1.3)",
+        "deltas": {
+            "team1": 20,
+            "team2": -18
+        },
+        "games": [
+            {
+                "winner": 1,
+                "k1": 36,
+                "k2": 11
+            },
+            {
+                "winner": 1,
+                "k1": 22,
+                "k2": 7
+            }
+        ]
+    },
+    {
+        "date": "2026-12-11T02:19:27.169396",
+        "team1": "beastcoast",
+        "team2": "Team BKing",
+        "winner": 2,
+        "score": "0-2",
+        "format": "BO3",
+        "stage": "Финальный этап D'or TI - Нижняя сетка (x1.3)",
+        "deltas": {
+            "team1": -20,
+            "team2": 21
+        },
+        "games": [
+            {
+                "winner": 2,
+                "k1": 14,
+                "k2": 29
+            },
+            {
+                "winner": 2,
+                "k1": 17,
+                "k2": 30
+            }
+        ]
+    },
+    {
+        "date": "2026-12-11T02:19:52.576488",
+        "team1": "GOSH (P)",
+        "team2": "Paris Saint-Germain (L)",
+        "winner": 2,
+        "score": "0-2",
+        "format": "BO3",
+        "stage": "Финальный этап D'or TI - Нижняя сетка (x1.3)",
+        "deltas": {
+            "team1": -16,
+            "team2": 16
+        },
+        "games": [
+            {
+                "winner": 2,
+                "k1": 7,
+                "k2": 20
+            },
+            {
+                "winner": 2,
+                "k1": 2,
+                "k2": 27
+            }
+        ]
+    },
+    {
+        "date": "2026-12-11T02:20:22.368213",
+        "team1": "Team BKing",
+        "team2": "Paris Saint-Germain (L)",
+        "winner": 2,
+        "score": "1-2",
+        "format": "BO3",
+        "stage": "Финальный этап D'or TI - Нижняя сетка (x1.3)",
+        "deltas": {
+            "team1": -16,
+            "team2": 18
+        },
+        "games": [
+            {
+                "winner": 2,
+                "k1": 22,
+                "k2": 33
+            },
+            {
+                "winner": 1,
+                "k1": 31,
+                "k2": 25
+            },
+            {
+                "winner": 2,
+                "k1": 19,
+                "k2": 29
+            }
+        ]
+    },
+    {
+        "date": "2026-12-11T02:20:53.729320",
+        "team1": "The One",
+        "team2": "ex-lapared",
+        "winner": 2,
+        "score": "0-3",
+        "format": "BO5",
+        "stage": "Финальный этап D'or TI - Верхняя сетка (x1.8)",
+        "deltas": {
+            "team1": -16,
+            "team2": 24
+        },
+        "games": [
+            {
+                "winner": 2,
+                "k1": 11,
+                "k2": 24
+            },
+            {
+                "winner": 2,
+                "k1": 19,
+                "k2": 23
+            },
+            {
+                "winner": 2,
+                "k1": 22,
+                "k2": 27
+            }
+        ]
+    },
+    {
+        "date": "2026-12-11T02:21:20.741494",
+        "team1": "The One",
+        "team2": "Paris Saint-Germain (L)",
+        "winner": 1,
+        "score": "3-0",
+        "format": "BO5",
+        "stage": "Финальный этап D'or TI - Нижняя сетка (x1.3)",
+        "deltas": {
+            "team1": 10,
+            "team2": -10
+        },
+        "games": [
+            {
+                "winner": 1,
+                "k1": 37,
+                "k2": 6
+            },
+            {
+                "winner": 1,
+                "k1": 26,
+                "k2": 25
+            },
+            {
+                "winner": 1,
+                "k1": 24,
+                "k2": 19
+            }
+        ]
+    },
+    {
+        "date": "2026-12-11T02:21:56.264972",
+        "team1": "ex-lapared",
+        "team2": "The One",
+        "winner": 1,
+        "score": "4-0",
+        "format": "BO7",
+        "stage": "Финальный этап D'or TI - Гранд-Финал (x2.4)",
+        "deltas": {
+            "team1": 35,
+            "team2": -15
+        },
+        "games": [
+            {
+                "winner": 1,
+                "k1": 27,
+                "k2": 0
+            },
+            {
+                "winner": 1,
+                "k1": 23,
+                "k2": 17
+            },
+            {
+                "winner": 1,
+                "k1": 23,
+                "k2": 20
+            },
+            {
+                "winner": 1,
+                "k1": 25,
+                "k2": 17
+            }
+        ]
     }
 ]
