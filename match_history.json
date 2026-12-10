@@ -100675,5 +100675,640 @@
                 "k2": 26
             }
         ]
+    },
+    {
+        "date": "2026-12-11T01:44:37.949878",
+        "team1": "The One",
+        "team2": "beastcoast",
+        "winner": 1,
+        "score": "2-0",
+        "format": "BO3",
+        "stage": "Групповой этап TI (x1.0)",
+        "deltas": {
+            "team1": 15,
+            "team2": -15
+        },
+        "games": [
+            {
+                "winner": 1,
+                "k1": 24,
+                "k2": 0
+            },
+            {
+                "winner": 1,
+                "k1": 30,
+                "k2": 25
+            }
+        ]
+    },
+    {
+        "date": "2026-12-11T01:45:01.263323",
+        "team1": "VISION",
+        "team2": "ex-lapared",
+        "winner": 2,
+        "score": "1-2",
+        "format": "BO3",
+        "stage": "Групповой этап TI (x1.0)",
+        "deltas": {
+            "team1": -8,
+            "team2": 8
+        },
+        "games": [
+            {
+                "winner": 2,
+                "k1": 15,
+                "k2": 20
+            },
+            {
+                "winner": 1,
+                "k1": 30,
+                "k2": 21
+            },
+            {
+                "winner": 2,
+                "k1": 17,
+                "k2": 28
+            }
+        ]
+    },
+    {
+        "date": "2026-12-11T01:45:26.090305",
+        "team1": "MayBe",
+        "team2": "FaZe",
+        "winner": 1,
+        "score": "2-0",
+        "format": "BO3",
+        "stage": "Групповой этап TI (x1.0)",
+        "deltas": {
+            "team1": 8,
+            "team2": -8
+        },
+        "games": [
+            {
+                "winner": 1,
+                "k1": 35,
+                "k2": 26
+            },
+            {
+                "winner": 1,
+                "k1": 36,
+                "k2": 13
+            }
+        ]
+    },
+    {
+        "date": "2026-12-11T01:45:59.398612",
+        "team1": "Team Yandex",
+        "team2": "GOSH (P)",
+        "winner": 2,
+        "score": "0-2",
+        "format": "BO3",
+        "stage": "Групповой этап TI (x1.0)",
+        "deltas": {
+            "team1": -13,
+            "team2": 13
+        },
+        "games": [
+            {
+                "winner": 2,
+                "k1": 31,
+                "k2": 35
+            },
+            {
+                "winner": 2,
+                "k1": 3,
+                "k2": 36
+            }
+        ]
+    },
+    {
+        "date": "2026-12-11T01:47:45.001748",
+        "team1": "Vitality (N)",
+        "team2": "Team BKing",
+        "winner": 2,
+        "score": "0-2",
+        "format": "BO3",
+        "stage": "Групповой этап TI (x1.0)",
+        "deltas": {
+            "team1": -19,
+            "team2": 21
+        },
+        "games": [
+            {
+                "winner": 2,
+                "k1": 5,
+                "k2": 24
+            },
+            {
+                "winner": 2,
+                "k1": 16,
+                "k2": 21
+            }
+        ]
+    },
+    {
+        "date": "2026-12-11T01:48:06.016316",
+        "team1": "Paris Saint-Germain (L)",
+        "team2": "Xtreme Gaming",
+        "winner": 2,
+        "score": "0-2",
+        "format": "BO3",
+        "stage": "Групповой этап TI (x1.0)",
+        "deltas": {
+            "team1": -19,
+            "team2": 21
+        },
+        "games": [
+            {
+                "winner": 2,
+                "k1": 29,
+                "k2": 36
+            },
+            {
+                "winner": 2,
+                "k1": 22,
+                "k2": 34
+            }
+        ]
+    },
+    {
+        "date": "2026-12-11T01:48:38.579533",
+        "team1": "The One",
+        "team2": "MayBe",
+        "winner": 1,
+        "score": "2-0",
+        "format": "BO3",
+        "stage": "Групповой этап TI (x1.0)",
+        "deltas": {
+            "team1": 11,
+            "team2": -11
+        },
+        "games": [
+            {
+                "winner": 1,
+                "k1": 32,
+                "k2": 27
+            },
+            {
+                "winner": 1,
+                "k1": 34,
+                "k2": 18
+            }
+        ]
+    },
+    {
+        "date": "2026-12-11T01:49:00.546340",
+        "team1": "ex-lapared",
+        "team2": "beastcoast",
+        "winner": 2,
+        "score": "1-2",
+        "format": "BO3",
+        "stage": "Групповой этап TI (x1.0)",
+        "deltas": {
+            "team1": -20,
+            "team2": 22
+        },
+        "games": [
+            {
+                "winner": 2,
+                "k1": 28,
+                "k2": 37
+            },
+            {
+                "winner": 1,
+                "k1": 20,
+                "k2": 11
+            },
+            {
+                "winner": 2,
+                "k1": 1,
+                "k2": 25
+            }
+        ]
+    },
+    {
+        "date": "2026-12-11T01:49:21.820836",
+        "team1": "VISION",
+        "team2": "Paris Saint-Germain (L)",
+        "winner": 2,
+        "score": "0-2",
+        "format": "BO3",
+        "stage": "Групповой этап TI (x1.0)",
+        "deltas": {
+            "team1": -18,
+            "team2": 20
+        },
+        "games": [
+            {
+                "winner": 2,
+                "k1": 26,
+                "k2": 27
+            },
+            {
+                "winner": 2,
+                "k1": 5,
+                "k2": 22
+            }
+        ]
+    },
+    {
+        "date": "2026-12-11T01:49:48.158117",
+        "team1": "Team BKing",
+        "team2": "GOSH (P)",
+        "winner": 1,
+        "score": "2-0",
+        "format": "BO3",
+        "stage": "Групповой этап TI (x1.0)",
+        "deltas": {
+            "team1": 16,
+            "team2": -16
+        },
+        "games": [
+            {
+                "winner": 1,
+                "k1": 30,
+                "k2": 27
+            },
+            {
+                "winner": 1,
+                "k1": 37,
+                "k2": 36
+            }
+        ]
+    },
+    {
+        "date": "2026-12-11T01:50:10.807067",
+        "team1": "Xtreme Gaming",
+        "team2": "Team Yandex",
+        "winner": 1,
+        "score": "2-0",
+        "format": "BO3",
+        "stage": "Групповой этап TI (x1.0)",
+        "deltas": {
+            "team1": 15,
+            "team2": -15
+        },
+        "games": [
+            {
+                "winner": 1,
+                "k1": 25,
+                "k2": 24
+            },
+            {
+                "winner": 1,
+                "k1": 32,
+                "k2": 30
+            }
+        ]
+    },
+    {
+        "date": "2026-12-11T01:50:45.793396",
+        "team1": "Vitality (N)",
+        "team2": "FaZe",
+        "winner": 1,
+        "score": "2-0",
+        "format": "BO3",
+        "stage": "Групповой этап TI (x1.0)",
+        "deltas": {
+            "team1": 8,
+            "team2": -8
+        },
+        "games": [
+            {
+                "winner": 1,
+                "k1": 28,
+                "k2": 24
+            },
+            {
+                "winner": 1,
+                "k1": 31,
+                "k2": 21
+            }
+        ]
+    },
+    {
+        "date": "2026-12-11T01:52:36.948158",
+        "team1": "The One",
+        "team2": "Team BKing",
+        "winner": 1,
+        "score": "2-0",
+        "format": "BO3",
+        "stage": "Групповой этап D'or TI (x1.2)",
+        "deltas": {
+            "team1": 11,
+            "team2": -9
+        },
+        "games": [
+            {
+                "winner": 1,
+                "k1": 21,
+                "k2": 4
+            },
+            {
+                "winner": 1,
+                "k1": 35,
+                "k2": 23
+            }
+        ]
+    },
+    {
+        "date": "2026-12-11T01:53:28.747645",
+        "team1": "beastcoast",
+        "team2": "GOSH (P)",
+        "winner": 2,
+        "score": "0-2",
+        "format": "BO3",
+        "stage": "Групповой этап D'or TI (x1.2)",
+        "deltas": {
+            "team1": -25,
+            "team2": 35
+        },
+        "games": [
+            {
+                "winner": 2,
+                "k1": 8,
+                "k2": 23
+            },
+            {
+                "winner": 2,
+                "k1": 26,
+                "k2": 32
+            }
+        ]
+    },
+    {
+        "date": "2026-12-11T01:53:49.456346",
+        "team1": "ex-lapared",
+        "team2": "Xtreme Gaming",
+        "winner": 1,
+        "score": "2-1",
+        "format": "BO3",
+        "stage": "Групповой этап D'or TI (x1.2)",
+        "deltas": {
+            "team1": 8,
+            "team2": -7
+        },
+        "games": [
+            {
+                "winner": 1,
+                "k1": 33,
+                "k2": 21
+            },
+            {
+                "winner": 2,
+                "k1": 27,
+                "k2": 30
+            },
+            {
+                "winner": 1,
+                "k1": 21,
+                "k2": 8
+            }
+        ]
+    },
+    {
+        "date": "2026-12-11T01:54:13.019172",
+        "team1": "Paris Saint-Germain (L)",
+        "team2": "MayBe",
+        "winner": 1,
+        "score": "2-1",
+        "format": "BO3",
+        "stage": "Групповой этап D'or TI (x1.2)",
+        "deltas": {
+            "team1": 25,
+            "team2": -19
+        },
+        "games": [
+            {
+                "winner": 1,
+                "k1": 22,
+                "k2": 4
+            },
+            {
+                "winner": 2,
+                "k1": 12,
+                "k2": 21
+            },
+            {
+                "winner": 1,
+                "k1": 20,
+                "k2": 10
+            }
+        ]
+    },
+    {
+        "date": "2026-12-11T01:58:00.855875",
+        "team1": "VISION",
+        "team2": "Vitality (N)",
+        "winner": 2,
+        "score": "0-2",
+        "format": "BO3",
+        "stage": "Групповой этап D'or TI (x1.2)",
+        "deltas": {
+            "team1": -13,
+            "team2": 16
+        },
+        "games": [
+            {
+                "winner": 2,
+                "k1": 14,
+                "k2": 23
+            },
+            {
+                "winner": 2,
+                "k1": 12,
+                "k2": 30
+            }
+        ]
+    },
+    {
+        "date": "2026-12-11T01:58:22.928245",
+        "team1": "Team Yandex",
+        "team2": "FaZe",
+        "winner": 1,
+        "score": "2-0",
+        "format": "BO3",
+        "stage": "Групповой этап D'or TI (x1.2)",
+        "deltas": {
+            "team1": 16,
+            "team2": -14
+        },
+        "games": [
+            {
+                "winner": 1,
+                "k1": 34,
+                "k2": 26
+            },
+            {
+                "winner": 1,
+                "k1": 36,
+                "k2": 29
+            }
+        ]
+    },
+    {
+        "date": "2026-12-11T01:59:35.181388",
+        "team1": "The One",
+        "team2": "Vitality (N)",
+        "winner": 1,
+        "score": "2-1",
+        "format": "BO3",
+        "stage": "Групповой этап D'or TI (x1.2)",
+        "deltas": {
+            "team1": 12,
+            "team2": -10
+        },
+        "games": [
+            {
+                "winner": 2,
+                "k1": 17,
+                "k2": 33
+            },
+            {
+                "winner": 1,
+                "k1": 28,
+                "k2": 26
+            },
+            {
+                "winner": 1,
+                "k1": 28,
+                "k2": 13
+            }
+        ]
+    },
+    {
+        "date": "2026-12-11T01:59:55.871981",
+        "team1": "beastcoast",
+        "team2": "Team Yandex",
+        "winner": 1,
+        "score": "2-0",
+        "format": "BO3",
+        "stage": "Групповой этап D'or TI (x1.2)",
+        "deltas": {
+            "team1": 9,
+            "team2": -8
+        },
+        "games": [
+            {
+                "winner": 1,
+                "k1": 31,
+                "k2": 4
+            },
+            {
+                "winner": 1,
+                "k1": 28,
+                "k2": 25
+            }
+        ]
+    },
+    {
+        "date": "2026-12-11T02:00:21.620320",
+        "team1": "ex-lapared",
+        "team2": "Team BKing",
+        "winner": 1,
+        "score": "2-0",
+        "format": "BO3",
+        "stage": "Групповой этап D'or TI (x1.2)",
+        "deltas": {
+            "team1": 10,
+            "team2": -8
+        },
+        "games": [
+            {
+                "winner": 1,
+                "k1": 25,
+                "k2": 17
+            },
+            {
+                "winner": 1,
+                "k1": 36,
+                "k2": 5
+            }
+        ]
+    },
+    {
+        "date": "2026-12-11T02:00:42.894904",
+        "team1": "GOSH (P)",
+        "team2": "VISION",
+        "winner": 1,
+        "score": "2-1",
+        "format": "BO3",
+        "stage": "Групповой этап D'or TI (x1.2)",
+        "deltas": {
+            "team1": 17,
+            "team2": -14
+        },
+        "games": [
+            {
+                "winner": 1,
+                "k1": 23,
+                "k2": 18
+            },
+            {
+                "winner": 2,
+                "k1": 25,
+                "k2": 32
+            },
+            {
+                "winner": 1,
+                "k1": 30,
+                "k2": 3
+            }
+        ]
+    },
+    {
+        "date": "2026-12-11T02:01:02.946458",
+        "team1": "Xtreme Gaming",
+        "team2": "MayBe",
+        "winner": 2,
+        "score": "1-2",
+        "format": "BO3",
+        "stage": "Групповой этап D'or TI (x1.2)",
+        "deltas": {
+            "team1": -12,
+            "team2": 15
+        },
+        "games": [
+            {
+                "winner": 1,
+                "k1": 24,
+                "k2": 22
+            },
+            {
+                "winner": 2,
+                "k1": 4,
+                "k2": 37
+            },
+            {
+                "winner": 2,
+                "k1": 3,
+                "k2": 22
+            }
+        ]
+    },
+    {
+        "date": "2026-12-11T02:01:26.488355",
+        "team1": "FaZe",
+        "team2": "Paris Saint-Germain (L)",
+        "winner": 2,
+        "score": "0-2",
+        "format": "BO3",
+        "stage": "Групповой этап D'or TI (x1.2)",
+        "deltas": {
+            "team1": -9,
+            "team2": 11
+        },
+        "games": [
+            {
+                "winner": 2,
+                "k1": 17,
+                "k2": 22
+            },
+            {
+                "winner": 2,
+                "k1": 8,
+                "k2": 33
+            }
+        ]
     }
 ]
