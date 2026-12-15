@@ -105575,5 +105575,590 @@
                 "k2": 12
             }
         ]
+    },
+    {
+        "date": "2026-12-16T02:14:57.821478",
+        "team1": "Talents Ascent",
+        "team2": "ex-lapared",
+        "winner": 2,
+        "score": "0-1",
+        "format": "BO1",
+        "stage": "Финальный этап TI - Верхняя сетка (x1.5)",
+        "deltas": {
+            "team1": -7,
+            "team2": 10
+        },
+        "games": [
+            {
+                "winner": 2,
+                "k1": 16,
+                "k2": 27
+            }
+        ]
+    },
+    {
+        "date": "2026-12-16T02:15:18.668092",
+        "team1": "beastcoast",
+        "team2": "Team Liquid",
+        "winner": 1,
+        "score": "1-0",
+        "format": "BO1",
+        "stage": "Финальный этап TI - Верхняя сетка (x1.5)",
+        "deltas": {
+            "team1": 14,
+            "team2": -10
+        },
+        "games": [
+            {
+                "winner": 1,
+                "k1": 27,
+                "k2": 22
+            }
+        ]
+    },
+    {
+        "date": "2026-12-16T02:16:23.004555",
+        "team1": "The One",
+        "team2": "QUAZAR (Y)",
+        "winner": 2,
+        "score": "0-1",
+        "format": "BO1",
+        "stage": "Финальный этап TI - Верхняя сетка (x1.5)",
+        "deltas": {
+            "team1": -64,
+            "team2": 119
+        },
+        "games": [
+            {
+                "winner": 2,
+                "k1": 19,
+                "k2": 24
+            }
+        ]
+    },
+    {
+        "date": "2026-12-16T02:16:38.975277",
+        "team1": "BOOM Esports",
+        "team2": "T1",
+        "winner": 2,
+        "score": "0-1",
+        "format": "BO1",
+        "stage": "Финальный этап TI - Верхняя сетка (x1.5)",
+        "deltas": {
+            "team1": -12,
+            "team2": 19
+        },
+        "games": [
+            {
+                "winner": 2,
+                "k1": 31,
+                "k2": 34
+            }
+        ]
+    },
+    {
+        "date": "2026-12-16T02:17:46.095013",
+        "team1": "Team BKing",
+        "team2": "VISION",
+        "winner": 1,
+        "score": "1-0",
+        "format": "BO1",
+        "stage": "Финальный этап TI - Верхняя сетка (x1.5)",
+        "deltas": {
+            "team1": 22,
+            "team2": -15
+        },
+        "games": [
+            {
+                "winner": 1,
+                "k1": 27,
+                "k2": 21
+            }
+        ]
+    },
+    {
+        "date": "2026-12-16T02:18:04.179178",
+        "team1": "FaZe",
+        "team2": "Virtus.pro",
+        "winner": 1,
+        "score": "1-0",
+        "format": "BO1",
+        "stage": "Финальный этап TI - Нижняя сетка (x1.0)",
+        "deltas": {
+            "team1": 13,
+            "team2": -13
+        },
+        "games": [
+            {
+                "winner": 1,
+                "k1": 31,
+                "k2": 0
+            }
+        ]
+    },
+    {
+        "date": "2026-12-16T02:18:27.701045",
+        "team1": "Vitality (N)",
+        "team2": "Paris Saint-Germain (L)",
+        "winner": 2,
+        "score": "0-1",
+        "format": "BO1",
+        "stage": "Финальный этап TI - Нижняя сетка (x1.0)",
+        "deltas": {
+            "team1": -25,
+            "team2": 29
+        },
+        "games": [
+            {
+                "winner": 2,
+                "k1": 23,
+                "k2": 25
+            }
+        ]
+    },
+    {
+        "date": "2026-12-16T02:18:45.387599",
+        "team1": "beastcoast academy",
+        "team2": "LGD",
+        "winner": 1,
+        "score": "1-0",
+        "format": "BO1",
+        "stage": "Финальный этап TI - Нижняя сетка (x1.0)",
+        "deltas": {
+            "team1": 9,
+            "team2": -9
+        },
+        "games": [
+            {
+                "winner": 1,
+                "k1": 22,
+                "k2": 2
+            }
+        ]
+    },
+    {
+        "date": "2026-12-16T02:19:19.255793",
+        "team1": "BOOM Esports",
+        "team2": "Team BKing",
+        "winner": 2,
+        "score": "0-1",
+        "format": "BO1",
+        "stage": "Финальный этап TI - Нижняя сетка (x1.0)",
+        "deltas": {
+            "team1": -11,
+            "team2": 11
+        },
+        "games": [
+            {
+                "winner": 2,
+                "k1": 1,
+                "k2": 30
+            }
+        ]
+    },
+    {
+        "date": "2026-12-16T02:19:41.407568",
+        "team1": "The One",
+        "team2": "FaZe",
+        "winner": 2,
+        "score": "0-1",
+        "format": "BO1",
+        "stage": "Финальный этап TI - Нижняя сетка (x1.0)",
+        "deltas": {
+            "team1": -34,
+            "team2": 42
+        },
+        "games": [
+            {
+                "winner": 2,
+                "k1": 11,
+                "k2": 26
+            }
+        ]
+    },
+    {
+        "date": "2026-12-16T02:20:05.274529",
+        "team1": "Team Liquid",
+        "team2": "Paris Saint-Germain (L)",
+        "winner": 2,
+        "score": "0-1",
+        "format": "BO1",
+        "stage": "Финальный этап TI - Нижняя сетка (x1.0)",
+        "deltas": {
+            "team1": -16,
+            "team2": 16
+        },
+        "games": [
+            {
+                "winner": 2,
+                "k1": 28,
+                "k2": 37
+            }
+        ]
+    },
+    {
+        "date": "2026-12-16T02:20:25.554041",
+        "team1": "Talents Ascent",
+        "team2": "beastcoast academy",
+        "winner": 2,
+        "score": "0-1",
+        "format": "BO1",
+        "stage": "Финальный этап TI - Нижняя сетка (x1.0)",
+        "deltas": {
+            "team1": -14,
+            "team2": 14
+        },
+        "games": [
+            {
+                "winner": 2,
+                "k1": 20,
+                "k2": 22
+            }
+        ]
+    },
+    {
+        "date": "2026-12-16T02:21:01.194866",
+        "team1": "Team BKing",
+        "team2": "FaZe",
+        "winner": 2,
+        "score": "1-2",
+        "format": "BO3",
+        "stage": "Финальный этап TI - Нижняя сетка (x1.0)",
+        "deltas": {
+            "team1": -25,
+            "team2": 29
+        },
+        "games": [
+            {
+                "winner": 1,
+                "k1": 20,
+                "k2": 16
+            },
+            {
+                "winner": 2,
+                "k1": 15,
+                "k2": 23
+            },
+            {
+                "winner": 2,
+                "k1": 7,
+                "k2": 21
+            }
+        ]
+    },
+    {
+        "date": "2026-12-16T02:21:25.674651",
+        "team1": "Paris Saint-Germain (L)",
+        "team2": "beastcoast academy",
+        "winner": 1,
+        "score": "2-1",
+        "format": "BO3",
+        "stage": "Финальный этап TI - Нижняя сетка (x1.0)",
+        "deltas": {
+            "team1": 15,
+            "team2": -15
+        },
+        "games": [
+            {
+                "winner": 1,
+                "k1": 20,
+                "k2": 8
+            },
+            {
+                "winner": 2,
+                "k1": 17,
+                "k2": 30
+            },
+            {
+                "winner": 1,
+                "k1": 25,
+                "k2": 3
+            }
+        ]
+    },
+    {
+        "date": "2026-12-16T02:22:01.321740",
+        "team1": "ex-lapared",
+        "team2": "beastcoast",
+        "winner": 1,
+        "score": "2-1",
+        "format": "BO3",
+        "stage": "Финальный этап TI - Верхняя сетка (x1.5)",
+        "deltas": {
+            "team1": 22,
+            "team2": -15
+        },
+        "games": [
+            {
+                "winner": 1,
+                "k1": 27,
+                "k2": 18
+            },
+            {
+                "winner": 2,
+                "k1": 18,
+                "k2": 23
+            },
+            {
+                "winner": 1,
+                "k1": 35,
+                "k2": 8
+            }
+        ]
+    },
+    {
+        "date": "2026-12-16T02:22:24.790259",
+        "team1": "QUAZAR (Y)",
+        "team2": "T1",
+        "winner": 1,
+        "score": "2-0",
+        "format": "BO3",
+        "stage": "Финальный этап TI - Верхняя сетка (x1.5)",
+        "deltas": {
+            "team1": 116,
+            "team2": -62
+        },
+        "games": [
+            {
+                "winner": 1,
+                "k1": 35,
+                "k2": 22
+            },
+            {
+                "winner": 1,
+                "k1": 35,
+                "k2": 7
+            }
+        ]
+    },
+    {
+        "date": "2026-12-16T02:22:56.705131",
+        "team1": "beastcoast",
+        "team2": "FaZe",
+        "winner": 1,
+        "score": "2-1",
+        "format": "BO3",
+        "stage": "Финальный этап TI - Нижняя сетка (x1.0)",
+        "deltas": {
+            "team1": 9,
+            "team2": -9
+        },
+        "games": [
+            {
+                "winner": 2,
+                "k1": 13,
+                "k2": 22
+            },
+            {
+                "winner": 1,
+                "k1": 34,
+                "k2": 22
+            },
+            {
+                "winner": 1,
+                "k1": 36,
+                "k2": 12
+            }
+        ]
+    },
+    {
+        "date": "2026-12-16T02:23:35.855259",
+        "team1": "T1",
+        "team2": "Paris Saint-Germain (L)",
+        "winner": 2,
+        "score": "1-2",
+        "format": "BO3",
+        "stage": "Финальный этап TI - Нижняя сетка (x1.0)",
+        "deltas": {
+            "team1": -15,
+            "team2": 15
+        },
+        "games": [
+            {
+                "winner": 2,
+                "k1": 22,
+                "k2": 32
+            },
+            {
+                "winner": 1,
+                "k1": 34,
+                "k2": 5
+            },
+            {
+                "winner": 2,
+                "k1": 15,
+                "k2": 31
+            }
+        ]
+    },
+    {
+        "date": "2026-12-16T02:24:03.014647",
+        "team1": "beastcoast academy",
+        "team2": "Team BKing",
+        "winner": 2,
+        "score": "1-2",
+        "format": "BO3",
+        "stage": "Финальный этап TI - Tiebreaker (x1.2)",
+        "deltas": {
+            "team1": -12,
+            "team2": 14
+        },
+        "games": [
+            {
+                "winner": 1,
+                "k1": 28,
+                "k2": 10
+            },
+            {
+                "winner": 2,
+                "k1": 13,
+                "k2": 32
+            },
+            {
+                "winner": 2,
+                "k1": 4,
+                "k2": 24
+            }
+        ]
+    },
+    {
+        "date": "2026-12-16T02:24:30.475111",
+        "team1": "FaZe",
+        "team2": "T1",
+        "winner": 1,
+        "score": "2-0",
+        "format": "BO3",
+        "stage": "Финальный этап TI - Tiebreaker (x1.2)",
+        "deltas": {
+            "team1": 23,
+            "team2": -17
+        },
+        "games": [
+            {
+                "winner": 1,
+                "k1": 21,
+                "k2": 17
+            },
+            {
+                "winner": 1,
+                "k1": 36,
+                "k2": 17
+            }
+        ]
+    },
+    {
+        "date": "2026-12-16T02:25:29.019623",
+        "team1": "beastcoast",
+        "team2": "Paris Saint-Germain (L)",
+        "winner": 2,
+        "score": "1-2",
+        "format": "BO3",
+        "stage": "Финальный этап TI - Нижняя сетка (x1.0)",
+        "deltas": {
+            "team1": -23,
+            "team2": 27
+        },
+        "games": [
+            {
+                "winner": 1,
+                "k1": 34,
+                "k2": 7
+            },
+            {
+                "winner": 2,
+                "k1": 26,
+                "k2": 34
+            },
+            {
+                "winner": 2,
+                "k1": 6,
+                "k2": 25
+            }
+        ]
+    },
+    {
+        "date": "2026-12-16T02:25:56.905165",
+        "team1": "ex-lapared",
+        "team2": "QUAZAR (Y)",
+        "winner": 1,
+        "score": "2-0",
+        "format": "BO3",
+        "stage": "Финальный этап TI - Верхняя сетка (x1.5)",
+        "deltas": {
+            "team1": 2,
+            "team2": -1
+        },
+        "games": [
+            {
+                "winner": 1,
+                "k1": 26,
+                "k2": 23
+            },
+            {
+                "winner": 1,
+                "k1": 30,
+                "k2": 20
+            }
+        ]
+    },
+    {
+        "date": "2026-12-16T02:26:44.378050",
+        "team1": "QUAZAR (Y)",
+        "team2": "Paris Saint-Germain (L)",
+        "winner": 2,
+        "score": "0-2",
+        "format": "BO3",
+        "stage": "Финальный этап TI - Нижняя сетка (x1.0)",
+        "deltas": {
+            "team1": -2,
+            "team2": 2
+        },
+        "games": [
+            {
+                "winner": 2,
+                "k1": 14,
+                "k2": 24
+            },
+            {
+                "winner": 2,
+                "k1": 0,
+                "k2": 22
+            }
+        ]
+    },
+    {
+        "date": "2026-12-16T02:27:13.699866",
+        "team1": "ex-lapared",
+        "team2": "Paris Saint-Germain (L)",
+        "winner": 1,
+        "score": "3-1",
+        "format": "BO5",
+        "stage": "Финальный этап TI - Гранд-Финал (x2.0)",
+        "deltas": {
+            "team1": 20,
+            "team2": -10
+        },
+        "games": [
+            {
+                "winner": 1,
+                "k1": 20,
+                "k2": 12
+            },
+            {
+                "winner": 1,
+                "k1": 25,
+                "k2": 1
+            },
+            {
+                "winner": 2,
+                "k1": 16,
+                "k2": 27
+            },
+            {
+                "winner": 1,
+                "k1": 30,
+                "k2": 6
+            }
+        ]
     }
 ]
